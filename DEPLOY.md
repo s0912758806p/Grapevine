@@ -106,6 +106,9 @@ Vercel 透過自己的 GitHub App webhook 部署 `main`。CI 不需要上述密�
 
 - **Auto Deploy**（`.github/workflows/Auto-deploy.yml`）：推到 `dev` 後，檢查通過就快轉 `release` 與 `main`。
 - **Daily Safe Deploy**（`.github/workflows/daily-deploy.yml`）：每天更新 `public/build-info.json`，檢查通過才提交並推到 `main`。
+  排程在 UTC 00:17，UTC 12:17 有一次備援；當天（UTC）已經提交過就跳過，所以一天只會有一個提交。
+  提交的作者是 repo 擁有者的 GitHub noreply 信箱（會算進個人的貢獻圖），提交者仍是 `github-actions[bot]`。
+  要換作者，改 workflow 裡的 `GIT_AUTHOR_NAME`／`GIT_AUTHOR_EMAIL`。
 
 ## 本機開發
 
