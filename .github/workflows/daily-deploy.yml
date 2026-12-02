@@ -1,29 +1,41 @@
 name: Daily Safe Deploy
 
-# Guarantees at least one production deploy per day with a real file change,
+# Guarantees one production deploy per day with a real file change,
 # while never breaking the live site. Intentionally PAT-free so it keeps working
 # even when secrets.BOT_PAT_TOKEN (used by Auto-deploy.yml) is expired/missing:
-#   1. Regenerate public/build-info.json  -> the daily file change
-#   2. npm run build                      -> HARD GATE; if it fails the job
+#   1. Skip if today's (UTC) daily commit already landed -> a scheduled run that
+#                                            GitHub delays or drops is covered by
+#                                            the backup run, without committing
+#                                            twice on the same day.
+#   2. Regenerate public/build-info.json  -> the daily file change
+#   3. lint + test + npm run build        -> HARD GATE; if any fails the job
 #                                            aborts here and NOTHING is pushed,
 #                                            so production stays untouched.
-#   3. Commit + push to main              -> only runs if the build passed.
+#   4. Commit + push to main              -> only runs if the gate passed.
 #                                            Vercel deploys main via its own
 #                                            GitHub App webhook (independent of
 #                                            GitHub Actions / any PAT), and only
 #                                            swaps the live site if ITS build
 #                                            succeeds too (atomic deploys).
 #
+# Commit identity: the AUTHOR is the repo owner's GitHub noreply address, so the
+# daily commit counts on the owner's contribution graph; the COMMITTER stays
+# github-actions[bot], so the commit still shows it was made by automation.
+# Contributions are dated by the commit timestamp, which is UTC on the runner.
+#
 # The default GITHUB_TOKEN is sufficient: the repo is public with no branch
 # protection, and Vercel's webhook fires on the push regardless of token.
 
 on:
   schedule:
-    # 00:17 UTC daily (~08:17 Asia/Taipei). Off-the-hour to dodge GH cron congestion.
+    # 00:17 UTC (~08:17 Asia/Taipei). Off-the-hour to dodge GH cron congestion.
     - cron: "17 0 * * *"
-  workflow_dispatch: {} # allow manual runs from the Actions tab
+    # 12:17 UTC backup: no-op when the morning run already committed today.
+    - cron: "17 12 * * *"
+  workflow_dispatch: {} # manual runs from the Actions tab always deploy
 
-# Never let two daily runs overlap.
+# Never let two daily runs overlap. The backup run waits for the first one and
+# then sees today's commit, so it skips.
 concurrency:
   group: daily-safe-deploy
   cancel-in-progress: false
@@ -32,7 +44,29 @@ permissions:
   contents: write
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      done: ${{ steps.today.outputs.done }}
+    steps:
+      - name: Checkout build-info only
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: public/build-info.json
+          sparse-checkout-cone-mode: false
+
+      - name: Has today's daily commit landed?
+        id: today
+        run: |
+          last=$(jq -r .buildDate public/build-info.json 2>/dev/null || echo none)
+          today=$(date -u +%Y-%m-%d)
+          echo "build-info date: $last, today (UTC): $today"
+          if [ "$last" = "$today" ]; then echo "done=true" >> "$GITHUB_OUTPUT"; else echo "done=false" >> "$GITHUB_OUTPUT"; fi
+
   daily-deploy:
+    needs: check
+    if: github.event_name != 'schedule' || needs.check.outputs.done != 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout main
@@ -62,9 +96,14 @@ jobs:
         run: npm run build
 
       - name: Commit & push to main (only reached when the build passed)
+        env:
+          # Author = repo owner (counts on their contribution graph);
+          # committer = the bot (shows the commit was automated).
+          GIT_AUTHOR_NAME: Gorman925
+          GIT_AUTHOR_EMAIL: 46482724+s0912758806p@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add public/build-info.json
           if git diff --cached --quiet; then
             echo "No build-info changes to commit; skipping."
