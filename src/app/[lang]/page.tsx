@@ -55,7 +55,7 @@ export default async function HomePage(props: PageProps<"/[lang]">) {
           ))}
         </div>
       </nav>
-      <Suspense fallback={<FeedSkeleton />}>
+      <Suspense fallback={<FeedSkeleton fillViewport />}>
         <Feed searchParams={props.searchParams} />
       </Suspense>
     </Columns>
