@@ -99,8 +99,9 @@ export async function PinnedThreads({ board = "announcements" }: { board?: strin
  * least one viewport tall, so whatever follows it in the static shell (the home
  * page's sidebar, which sits below the feed on mobile, and the footer) starts
  * below the fold and isn't pushed down on screen when the much taller real feed
- * streams in (that push was the home page's mobile layout shift). Only for feeds
- * that reliably fill the screen: a short result would pull that content up instead.
+ * streams in (that push was the mobile layout shift on the home page and the
+ * mirror boards). Only for feeds that reliably fill the screen (the home feed,
+ * mirror boards): a short result would pull that content up instead.
  */
 export async function FeedSkeleton({ fillViewport = false }: { fillViewport?: boolean }) {
   const { t } = await getI18n();
