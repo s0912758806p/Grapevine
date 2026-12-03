@@ -12,6 +12,7 @@ import styles from "@/components/forum/forum.module.css";
 import { Columns } from "@/components/layout/Columns";
 import { BOARDS, getBoard, type Board } from "@/lib/boards";
 import { dataSource, getBoardStatus, listThreads } from "@/lib/forum";
+import { threadPath } from "@/lib/forum/paths";
 import { parseSort } from "@/lib/forum/query";
 import type { Thread } from "@/lib/forum/types";
 import { boardText, cityLabel, jobCompany, jobPay, jobPlace, jobType } from "@/lib/i18n/labels";
@@ -108,7 +109,7 @@ function JobCard({ thread, dict, locale, href }: { thread: Thread; dict: Diction
       </span>
       <div style={{ flex: "1 1 360px", minWidth: 0 }} className="stack">
         <h2 style={{ margin: 0, fontSize: 17 }}>
-          <Link href={href(thread.href ?? `/t/${thread.number}`)} style={{ color: "var(--text)" }}>
+          <Link href={href(threadPath(thread))} style={{ color: "var(--text)" }}>
             {thread.title}
           </Link>
         </h2>

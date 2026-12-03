@@ -148,6 +148,7 @@ src/
         ├── cache-locale.ts    # 快取的語言鍵：範例資料分語言，GitHub 共用一份
         ├── types.ts           # 論壇資料模型與 adapter 介面
         ├── query.ts           # 排序與篩選（熱門分數等）
+        ├── paths.ts           # 主題的頁面網址（同步文章用自己的 /c/<看板>/<號碼>）
         ├── github.ts          # GitHub Discussions adapter（讀取）
         ├── github-write.ts    # GitHub Discussions 寫入（用會員自己的 token）
         ├── meta.ts            # 藏在內文裡的標籤／聚會資訊、摘要
