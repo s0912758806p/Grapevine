@@ -3,6 +3,9 @@ import Link from "next/link";
 import { MeetupMapLoader } from "@/components/forum/MeetupMapLoader";
 import { Columns } from "@/components/layout/Columns";
 import { listThreads } from "@/lib/forum";
+import { plural } from "@/lib/i18n/format";
+import { cityLabel } from "@/lib/i18n/labels";
+import { getI18n } from "@/lib/i18n/server";
 
 export const metadata: Metadata = {
   title: "聚會地圖",
@@ -10,39 +13,40 @@ export const metadata: Metadata = {
 };
 
 export default async function MeetupsPage() {
-  const meetups = (await listThreads({ board: "meetups", sort: "new" })).filter((t) => t.meetup);
-  const pins = meetups.map((t) => ({
-    number: t.number,
-    title: t.title,
-    city: t.meetup!.city,
-    when: t.meetup!.when,
-    lat: t.meetup!.lat,
-    lng: t.meetup!.lng,
+  const [all, { locale, t, href }] = await Promise.all([listThreads({ board: "meetups", sort: "new" }), getI18n()]);
+  const meetups = all.filter((th) => th.meetup);
+  const pins = meetups.map((th) => ({
+    number: th.number,
+    title: th.title,
+    city: cityLabel(t, th.meetup!.city),
+    when: th.meetup!.when,
+    lat: th.meetup!.lat,
+    lng: th.meetup!.lng,
   }));
   return (
     <Columns>
       <div>
-        <span className="chip tone-sky">在地聚會看板</span>
+        <span className="chip tone-sky">{t.meetups.chip}</span>
         <h1 className="page-title" style={{ marginTop: 8 }}>
-          附近的聚會
+          {t.meetups.title}
         </h1>
-        <p className="page-sub">讀書會、技術聚會與工作坊。想辦聚會？到「在地聚會」看板發文，附上城市與時間。</p>
+        <p className="page-sub">{t.meetups.subtitle}</p>
       </div>
       <div className="card" style={{ height: 420, overflow: "hidden", padding: 0 }}>
         <MeetupMapLoader pins={pins} />
       </div>
       <ul className="grid-2" style={{ listStyle: "none", margin: 0, padding: 0 }}>
-        {meetups.map((t) => (
-          <li key={t.number} className="card card-pad stack" style={{ gap: 4 }}>
-            <span style={{ fontSize: 13, fontWeight: 700, color: "var(--grape)" }}>{t.meetup!.city}</span>
-            <Link href={`/t/${t.number}`} style={{ fontWeight: 700, color: "var(--text)", fontSize: 16 }}>
-              {t.title}
+        {meetups.map((th) => (
+          <li key={th.number} className="card card-pad stack" style={{ gap: 4 }}>
+            <span style={{ fontSize: 13, fontWeight: 700, color: "var(--grape)" }}>{cityLabel(t, th.meetup!.city)}</span>
+            <Link href={href(`/t/${th.number}`)} style={{ fontWeight: 700, color: "var(--text)", fontSize: 16 }}>
+              {th.title}
             </Link>
             <span className="text-2" style={{ fontSize: 13 }}>
-              {t.meetup!.when} · {t.meetup!.venue}
+              {th.meetup!.when} · {th.meetup!.venue}
             </span>
             <span className="muted" style={{ fontSize: 13 }}>
-              {t.meetup!.going} 人想參加
+              {plural(locale, th.meetup!.going, t.common.going)}
             </span>
           </li>
         ))}

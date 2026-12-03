@@ -17,7 +17,8 @@ import { Columns } from "@/components/layout/Columns";
 import { BOARDS, getBoard } from "@/lib/boards";
 import { getMirrorThread, listThreads } from "@/lib/forum";
 import { boardText, jobCompany, jobPay, jobPlace } from "@/lib/i18n/labels";
-import { getDictionary } from "@/lib/i18n/server";
+import { fmt } from "@/lib/i18n/format";
+import { getI18n } from "@/lib/i18n/server";
 
 export async function generateStaticParams() {
   const params: { slug: string; number: string }[] = [];
@@ -50,34 +51,34 @@ async function MirrorView({ params }: { params: PageProps<"/[lang]/c/[slug]/[num
   const item = await load(params);
   if (!item) notFound();
   const board = getBoard(item.board)!;
-  const dict = await getDictionary();
+  const { t: dict, href } = await getI18n();
   const text = boardText(dict, board.slug);
   return (
     <Columns
       nav={false}
       aside={
         <section className={`card ${styles.widget} stack`} style={{ gap: 10, fontSize: 14 }}>
-          <h2 style={{ margin: 0, fontSize: 15 }}>來源</h2>
+          <h2 style={{ margin: 0, fontSize: 15 }}>{dict.thread.mirrorSource}</h2>
           <p className="text-2" style={{ margin: 0 }}>
-            這篇同步自 {text.mirrorLabel}，內容唯讀。留言請到 GitHub 原文，或在 Grapevine 開一個討論。
+            {fmt(dict.thread.mirrorNote, { source: text.mirrorLabel ?? "" })}
           </p>
           {item.url && (
             <a className="btn" href={item.url}>
               <Icon name="github" />
-              在 GitHub 留言（{item.replyCount}）
+              {fmt(dict.thread.commentOnGitHub, { n: item.replyCount })}
             </a>
           )}
-          <Link className="btn btn-primary" href={`/new?board=general`}>
-            在 Grapevine 討論這篇
+          <Link className="btn btn-primary" href={href("/new?board=general")}>
+            {dict.thread.discussHere}
           </Link>
           <BookmarkButton number={item.number} href={item.href} title={item.title} board={item.board} withLabel />
         </section>
       }
     >
-      <nav aria-label="麵包屑" className="muted row" style={{ fontSize: 14, gap: 8 }}>
-        <Link href="/">動態牆</Link>
+      <nav aria-label={dict.common.breadcrumb} className="muted row" style={{ fontSize: 14, gap: 8 }}>
+        <Link href={href("/")}>{dict.common.feed}</Link>
         <span aria-hidden="true">/</span>
-        <Link href={`/c/${board.slug}`}>{text.name}</Link>
+        <Link href={href(`/c/${board.slug}`)}>{text.name}</Link>
       </nav>
       <div className="row" style={{ gap: 8 }}>
         <BoardChip slug={board.slug} link />
@@ -93,17 +94,17 @@ async function MirrorView({ params }: { params: PageProps<"/[lang]/c/[slug]/[num
           <Avatar member={item.author} size={32} />
           <span style={{ fontWeight: 700 }}>{item.author.name}</span>
           <span className="muted" style={{ fontSize: 13 }}>
-            <RelativeTime iso={item.createdAt} prefix="發表於 " />
+            <RelativeTime iso={item.createdAt} prefix={dict.common.postedAt} />
           </span>
         </div>
         {item.job && (
           <dl className="row text-2" style={{ gap: 18, fontSize: 14, margin: "0 0 12px" }}>
-            <div><dt className="muted" style={{ display: "inline" }}>公司 </dt><dd style={{ display: "inline", margin: 0 }}>{jobCompany(dict, item.job)}</dd></div>
-            <div><dt className="muted" style={{ display: "inline" }}>地點 </dt><dd style={{ display: "inline", margin: 0 }}>{jobPlace(dict, item.job.place)}</dd></div>
-            <div><dt className="muted" style={{ display: "inline" }}>薪資 </dt><dd style={{ display: "inline", margin: 0 }}>{jobPay(dict, item.job)}</dd></div>
+            <div><dt className="muted" style={{ display: "inline" }}>{dict.thread.company} </dt><dd style={{ display: "inline", margin: 0 }}>{jobCompany(dict, item.job)}</dd></div>
+            <div><dt className="muted" style={{ display: "inline" }}>{dict.thread.place} </dt><dd style={{ display: "inline", margin: 0 }}>{jobPlace(dict, item.job.place)}</dd></div>
+            <div><dt className="muted" style={{ display: "inline" }}>{dict.thread.pay} </dt><dd style={{ display: "inline", margin: 0 }}>{jobPay(dict, item.job)}</dd></div>
           </dl>
         )}
-        <Markdown source={item.body || "_（原文沒有內文）_"} />
+        <Markdown source={item.body || dict.thread.noBody} />
       </article>
     </Columns>
   );

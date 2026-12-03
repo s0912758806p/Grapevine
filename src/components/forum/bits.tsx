@@ -9,7 +9,7 @@ import remarkGfm from "remark-gfm";
 import { Icon } from "@/components/Icon";
 import { getBoard } from "@/lib/boards";
 import { boardText } from "@/lib/i18n/labels";
-import { getDictionary } from "@/lib/i18n/server";
+import { getI18n } from "@/lib/i18n/server";
 import { avatarColor, initialOf } from "@/lib/format";
 import type { Member } from "@/lib/forum/types";
 
@@ -34,9 +34,10 @@ export function Avatar({ member, size = 28, anonymous = false }: { member: Membe
 }
 
 export async function MemberLink({ member, anonymous = false }: { member: Member; anonymous?: boolean }) {
-  if (anonymous) return <span className="text-2" style={{ fontWeight: 600 }}>{(await getDictionary()).common.anonymous}</span>;
+  const { t, href } = await getI18n();
+  if (anonymous) return <span className="text-2" style={{ fontWeight: 600 }}>{t.common.anonymous}</span>;
   return (
-    <Link href={`/u/${member.login}`} style={{ color: "var(--text)", fontWeight: 700 }}>
+    <Link href={href(`/u/${member.login}`)} style={{ color: "var(--text)", fontWeight: 700 }}>
       {member.name}
     </Link>
   );
@@ -45,15 +46,17 @@ export async function MemberLink({ member, anonymous = false }: { member: Member
 export async function BoardChip({ slug, link = false }: { slug: string; link?: boolean }) {
   const board = getBoard(slug);
   if (!board) return null;
-  const chip = <span className={`chip tone-${board.tone}`}>{boardText(await getDictionary(), board.slug).name}</span>;
-  return link ? <Link href={`/c/${board.slug}`} style={{ textDecoration: "none" }}>{chip}</Link> : chip;
+  const { t, href } = await getI18n();
+  const chip = <span className={`chip tone-${board.tone}`}>{boardText(t, board.slug).name}</span>;
+  return link ? <Link href={href(`/c/${board.slug}`)} style={{ textDecoration: "none" }}>{chip}</Link> : chip;
 }
 
-export function SolvedChip() {
+export async function SolvedChip() {
+  const { t } = await getI18n();
   return (
     <span className="chip tone-vine">
       <Icon name="check" size={14} />
-      已解決
+      {t.common.solved}
     </span>
   );
 }

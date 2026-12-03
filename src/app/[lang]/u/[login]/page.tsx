@@ -9,7 +9,8 @@ import styles from "@/components/forum/forum.module.css";
 import { Columns } from "@/components/layout/Columns";
 import { getLeaderboard, getProfile } from "@/lib/forum";
 import { upCount } from "@/lib/forum/query";
-import { getDictionary } from "@/lib/i18n/server";
+import { fmt } from "@/lib/i18n/format";
+import { getI18n } from "@/lib/i18n/server";
 import { badgesFor, levelFor, levelTitle, xpFromStats } from "@/lib/levels";
 
 // Prerender active members; Cache Components needs at least one entry (see /t/[number]).
@@ -39,14 +40,14 @@ async function ProfileView({ params }: { params: PageProps<"/[lang]/u/[login]">[
   if (!profile) notFound();
   const { member, stats } = profile;
   const level = levelFor(xpFromStats(stats));
-  const dict = await getDictionary();
+  const { t: dict } = await getI18n();
   const topUps = Math.max(0, ...profile.threads.map((t) => upCount(t.reactions)));
   const badges = badgesFor(stats, topUps);
   const statItems = [
-    { label: "發表主題", value: stats.threads },
-    { label: "回覆", value: stats.replies },
-    { label: "被採納的解答", value: stats.accepted },
-    { label: "收到的推", value: stats.upsReceived },
+    { label: dict.profile.threads, value: stats.threads },
+    { label: dict.profile.replies, value: stats.replies },
+    { label: dict.profile.accepted, value: stats.accepted },
+    { label: dict.profile.ups, value: stats.upsReceived },
   ];
 
   return (
@@ -68,17 +69,17 @@ async function ProfileView({ params }: { params: PageProps<"/[lang]/u/[login]">[
           )}
           <div style={{ maxWidth: 420 }}>
             <div className="row text-2" style={{ justifyContent: "space-between", fontSize: 13, marginBottom: 6 }}>
-              <span>{level.next ? `距離 Lv.${level.next.level} ${levelTitle(dict, level.next.level)}` : "已達最高等級"}</span>
-              <span>{level.next ? `還差 ${level.next.remaining} 點` : `${level.xp} 點`}</span>
+              <span>{level.next ? fmt(dict.profile.toNext, { level: level.next.level, title: levelTitle(dict, level.next.level) }) : dict.profile.maxLevel}</span>
+              <span>{level.next ? fmt(dict.profile.remaining, { n: level.next.remaining }) : fmt(dict.profile.xp, { n: level.xp })}</span>
             </div>
-            <div className={styles.progress} role="progressbar" aria-label="等級進度" aria-valuemin={0} aria-valuemax={100} aria-valuenow={level.progress}>
+            <div className={styles.progress} role="progressbar" aria-label={dict.profile.progress} aria-valuemin={0} aria-valuemax={100} aria-valuenow={level.progress}>
               <div className={styles.progressFill} style={{ width: `${level.progress}%` }} />
             </div>
           </div>
         </div>
         <a className="btn" href={`https://github.com/${member.login}`}>
           <Icon name="github" />
-          GitHub 個人頁
+          {dict.profile.githubProfile}
         </a>
       </section>
 
@@ -97,16 +98,16 @@ async function ProfileView({ params }: { params: PageProps<"/[lang]/u/[login]">[
         <div className="col-main" style={{ gap: 20 }}>
           <section className="card card-pad">
             <div className="row" style={{ justifyContent: "space-between", marginBottom: 12 }}>
-              <h2 style={{ margin: 0, fontSize: 15 }}>近半年的參與</h2>
+              <h2 style={{ margin: 0, fontSize: 15 }}>{dict.profile.activity}</h2>
               <span className="muted row" style={{ fontSize: 12, gap: 4 }} aria-hidden="true">
-                少
+                {dict.profile.less}
                 {HEAT.map((c) => (
                   <span key={c} className={styles.cell} style={{ background: c }} />
                 ))}
-                多
+                {dict.profile.more}
               </span>
             </div>
-            <div role="img" aria-label="近 26 週每日發文與回覆次數的熱度圖" style={{ overflowX: "auto" }}>
+            <div role="img" aria-label={dict.profile.heatmap} style={{ overflowX: "auto" }}>
               <div className={styles.heatmap}>
                 {profile.activity.map((n, i) => (
                   <span key={i} className={styles.cell} style={{ background: HEAT[heatLevel(n)] }} />
@@ -115,9 +116,9 @@ async function ProfileView({ params }: { params: PageProps<"/[lang]/u/[login]">[
             </div>
           </section>
           <section className="stack">
-            <h2 style={{ margin: 0, fontSize: 18 }}>發表的主題</h2>
+            <h2 style={{ margin: 0, fontSize: 18 }}>{dict.profile.threadsTitle}</h2>
             {profile.threads.length === 0 ? (
-              <EmptyState title="還沒有發表主題" body="參與討論、回覆別人也會累積經驗值。" />
+              <EmptyState title={dict.profile.noThreadsTitle} body={dict.profile.noThreadsBody} />
             ) : (
               profile.threads.map((t) => <ThreadCard key={t.number} thread={t} />)
             )}
@@ -125,10 +126,10 @@ async function ProfileView({ params }: { params: PageProps<"/[lang]/u/[login]">[
         </div>
         <section className={`card ${styles.widget} col-aside`} style={{ display: "block" }} aria-labelledby="badges-h">
           <h2 id="badges-h" style={{ margin: "0 0 4px", fontSize: 15 }}>
-            徽章
+            {dict.profile.badges}
           </h2>
           <p className="muted" style={{ margin: "0 0 14px", fontSize: 13 }}>
-            依論壇上的真實活動計算。
+            {dict.profile.badgesNote}
           </p>
           <ul className="grid-2" style={{ listStyle: "none", margin: 0, padding: 0, gap: 10 }}>
             {badges.map((b) => (
@@ -140,7 +141,7 @@ async function ProfileView({ params }: { params: PageProps<"/[lang]/u/[login]">[
                 <span className="text-2" style={{ fontSize: 12 }}>
                   {dict.badges[b.id].description}
                 </span>
-                <span className="sr-only">{b.earned ? "已獲得" : "尚未獲得"}</span>
+                <span className="sr-only">{b.earned ? dict.profile.earned : dict.profile.locked}</span>
               </li>
             ))}
           </ul>

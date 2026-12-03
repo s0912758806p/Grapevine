@@ -4,6 +4,8 @@ import { FeedSkeleton } from "@/components/forum/Feed";
 import { EmptyState, ThreadCard } from "@/components/forum/ThreadCard";
 import { Columns } from "@/components/layout/Columns";
 import { listThreads } from "@/lib/forum";
+import { fmt, plural } from "@/lib/i18n/format";
+import { getI18n } from "@/lib/i18n/server";
 
 export const metadata: Metadata = { title: "搜尋", robots: { index: false } };
 
@@ -11,18 +13,19 @@ async function Results({ searchParams }: { searchParams: PageProps<"/[lang]/sear
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q.trim() : "";
   const tag = typeof sp.tag === "string" ? sp.tag.trim() : "";
+  const { locale, t } = await getI18n();
   if (!q && !tag) {
-    return <EmptyState title="想找什麼？" body="輸入關鍵字，或點任何一個 #標籤 來找相關主題。" />;
+    return <EmptyState title={t.searchPage.promptTitle} body={t.searchPage.promptBody} />;
   }
   const results = await listThreads({ q: q || undefined, tag: tag || undefined, sort: "new" });
-  const label = tag ? `#${tag}` : `「${q}」`;
+  const label = tag ? `#${tag}` : fmt(t.searchPage.query, { q });
   return (
     <>
       <p className="text-2" style={{ margin: 0 }} aria-live="polite">
-        {label} 共找到 {results.length} 個主題
+        {plural(locale, results.length, t.searchPage.found, { label })}
       </p>
       {results.length === 0 ? (
-        <EmptyState title="沒有找到相關主題" body="換個關鍵字，或直接發問。" />
+        <EmptyState title={t.searchPage.noneTitle} body={t.searchPage.noneBody} />
       ) : (
         results.map((t) => <ThreadCard key={t.number} thread={t} />)
       )}
@@ -33,23 +36,25 @@ async function Results({ searchParams }: { searchParams: PageProps<"/[lang]/sear
 async function SearchForm({ searchParams }: { searchParams: PageProps<"/[lang]/search">["searchParams"] }) {
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q : "";
+  const { t, href } = await getI18n();
   return (
-    <form action="/search" role="search" className="row" style={{ flexWrap: "nowrap" }}>
+    <form action={href("/search")} role="search" className="row" style={{ flexWrap: "nowrap" }}>
       <label htmlFor="search-q" className="sr-only">
-        關鍵字
+        {t.searchPage.keyword}
       </label>
-      <input id="search-q" name="q" type="search" className="field" defaultValue={q} placeholder="搜尋主題、標籤或成員" />
+      <input id="search-q" name="q" type="search" className="field" defaultValue={q} placeholder={t.search.placeholder} />
       <button type="submit" className="btn btn-primary">
-        搜尋
+        {t.searchPage.submit}
       </button>
     </form>
   );
 }
 
-export default function SearchPage(props: PageProps<"/[lang]/search">) {
+export default async function SearchPage(props: PageProps<"/[lang]/search">) {
+  const { t } = await getI18n();
   return (
     <Columns>
-      <h1 className="page-title">搜尋</h1>
+      <h1 className="page-title">{t.searchPage.title}</h1>
       <Suspense fallback={null}>
         <SearchForm searchParams={props.searchParams} />
       </Suspense>

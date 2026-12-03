@@ -82,3 +82,30 @@ test("English rumor wall shows the English anonymous name", async ({ page }) => 
   await expect(page.locator("main").getByText("Anonymous Grape").first()).toBeVisible();
   await expect(page.locator("main article").getByText("匿名葡萄")).toHaveCount(0);
 });
+
+// Pages whose body is mostly sample data stay fixme until the English fixtures land (Task 9).
+const DATA_PAGES = new Set(["/en", "/en/c/qa", "/en/t/101", "/en/u/ruo_yun", "/en/search?q=react", "/en/meetups"]);
+const EN_PAGES = ["/en", "/en/boards", "/en/c/qa", "/en/t/101", "/en/u/ruo_yun", "/en/stats", "/en/meetups", "/en/search?q=react", "/en/login", "/en/bookmarks"];
+for (const p of EN_PAGES) {
+  test(`English page ${p} has no CJK in the UI`, async ({ page }) => {
+    test.fixme(DATA_PAGES.has(p), "sample data is still Chinese until Task 9");
+    await page.goto(p);
+    const text = await page.locator("body").innerText();
+    const cjk = text.replace("中文", "").match(CJK);
+    expect(cjk, p).toBeNull();
+  });
+
+  test(`English page ${p} links stay in English`, async ({ page }) => {
+    await page.goto(p);
+    // The language switch (hreflang) points at the Chinese page; /api/ routes aren't pages.
+    const hrefs = await page.locator('a[href^="/"]:not([hreflang])').evaluateAll((as) => as.map((a) => a.getAttribute("href")!));
+    expect(hrefs.filter((h) => !h.startsWith("/en") && !h.startsWith("/api/"))).toEqual([]);
+  });
+}
+
+test("query strings survive on English pages", async ({ page }) => {
+  await page.goto("/en/search?q=react");
+  await expect(page.locator('main a[href^="/en/t/"]').first()).toBeVisible();
+  await page.goto("/en/c/jobs?place=remote");
+  await expect(page.locator('main a[href^="/en/"]').first()).toBeVisible();
+});

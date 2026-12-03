@@ -10,13 +10,13 @@ export const DICTIONARIES: Record<Locale, Dictionary> = { "zh-TW": zhTW, en };
 /** The part of a dictionary that client components receive (strings only). */
 export type BoardSlug = keyof Dictionary["boards"];
 
-export type ClientDictionary = Pick<Dictionary, "common" | "lang" | "nav" | "search" | "theme"> & {
+export type ClientDictionary = Pick<Dictionary, "common" | "lang" | "nav" | "search" | "theme" | "bookmarks"> & {
   /** Board names only (the full board texts stay on the server). */
   boardNames: Record<BoardSlug, string>;
 };
 
 export function clientDictionary(dict: Dictionary): ClientDictionary {
-  const { common, lang, nav, search, theme } = dict;
+  const { common, lang, nav, search, theme, bookmarks } = dict;
   const boardNames = Object.fromEntries(Object.entries(dict.boards).map(([slug, b]) => [slug, b.name])) as Record<BoardSlug, string>;
-  return { common, lang, nav, search, theme, boardNames };
+  return { common, lang, nav, search, theme, bookmarks, boardNames };
 }

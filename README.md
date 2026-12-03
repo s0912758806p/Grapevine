@@ -131,7 +131,8 @@ src/
     │   ├── format.ts          # 字典字串的佔位與複數
     │   ├── dict/              # 字典：zh-TW 是來源，en 的型別由它推導
     │   ├── labels.ts          # 看板、職缺、城市等資料鍵對應到字典文字
-    │   ├── server.ts          # Server Components 取得語言與字典（next/root-params）
+    │   ├── rich.ts            # 字典句子裡嵌連結（{link} 換成 React 節點）
+    │   ├── server.ts          # Server Components 取得語言、字典與加語言前綴的 href（next/root-params）
     │   └── client.tsx         # Client Components 用的 I18nProvider／useI18n
     ├── github/
     │   ├── graphql.ts         # GitHub GraphQL／REST 請求

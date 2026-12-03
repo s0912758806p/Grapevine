@@ -6,14 +6,15 @@ import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { upCount } from "@/lib/forum/query";
 import type { Thread } from "@/lib/forum/types";
-import { getDictionary } from "@/lib/i18n/server";
+import { getI18n } from "@/lib/i18n/server";
 import { Avatar, BoardChip, SolvedChip } from "./bits";
 import { BookmarkButton } from "./BookmarkButton";
 import { RelativeTime } from "./RelativeTime";
 import styles from "./forum.module.css";
 
 export async function ThreadCard({ thread, showBoard = true }: { thread: Thread; showBoard?: boolean }) {
-  const href = thread.href ?? `/t/${thread.number}`;
+  const { t, href: localized } = await getI18n();
+  const href = localized(thread.href ?? `/t/${thread.number}`);
   return (
     <article className={`card ${styles.threadCard}`}>
       <div className="row" style={{ gap: 8 }}>
@@ -22,11 +23,11 @@ export async function ThreadCard({ thread, showBoard = true }: { thread: Thread;
         {thread.poll && (
           <span className="chip tone-neutral">
             <Icon name="poll" size={14} />
-            投票中
+            {t.feed.poll}
           </span>
         )}
         {thread.tags.map((tag) => (
-          <Link key={tag} href={`/search?tag=${encodeURIComponent(tag)}`} className="tag">
+          <Link key={tag} href={localized(`/search?tag=${encodeURIComponent(tag)}`)} className="tag">
             #{tag}
           </Link>
         ))}
@@ -38,19 +39,19 @@ export async function ThreadCard({ thread, showBoard = true }: { thread: Thread;
       <div className={styles.meta}>
         <Avatar member={thread.author} anonymous={thread.anonymous} />
         <span className="text-2" style={{ fontWeight: 600 }}>
-          {thread.anonymous ? (await getDictionary()).common.anonymous : thread.author.name}
+          {thread.anonymous ? t.common.anonymous : thread.author.name}
         </span>
         <span aria-hidden="true">·</span>
         <RelativeTime iso={thread.createdAt} />
         <span className={styles.metaRight}>
           <span className={styles.stat}>
             <Icon name="up" size={16} />
-            <span className="sr-only">推</span>
+            <span className="sr-only">{t.feed.ups}</span>
             {upCount(thread.reactions)}
           </span>
           <span className={styles.stat}>
             <Icon name="chat" size={16} />
-            <span className="sr-only">回覆</span>
+            <span className="sr-only">{t.feed.repliesSr}</span>
             {thread.replyCount}
           </span>
           <BookmarkButton number={thread.number} href={thread.href} title={thread.title} board={thread.board} />

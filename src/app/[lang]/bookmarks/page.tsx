@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
 import { BookmarkList } from "@/components/forum/BookmarkList";
 import { Columns } from "@/components/layout/Columns";
+import { getI18n } from "@/lib/i18n/server";
 
 export const metadata: Metadata = { title: "我的收藏", robots: { index: false } };
 
-export default function BookmarksPage() {
+export default async function BookmarksPage() {
+  const { t } = await getI18n();
   return (
     <Columns>
       <div>
-        <h1 className="page-title">我的收藏</h1>
-        <p className="page-sub">收藏只存在這台裝置的瀏覽器裡，不會同步到其他裝置。</p>
+        <h1 className="page-title">{t.bookmarks.title}</h1>
+        <p className="page-sub">{t.bookmarks.subtitle}</p>
       </div>
       <BookmarkList />
     </Columns>

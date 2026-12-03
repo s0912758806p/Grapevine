@@ -4,29 +4,31 @@ import { Columns } from "@/components/layout/Columns";
 import { getBoard } from "@/lib/boards";
 import { dataSource, getStats } from "@/lib/forum";
 import { boardText } from "@/lib/i18n/labels";
-import { getDictionary } from "@/lib/i18n/server";
+import { fmt, plural } from "@/lib/i18n/format";
+import { getI18n } from "@/lib/i18n/server";
 
 export const metadata: Metadata = { title: "論壇數據", description: "Grapevine 每週新主題、回覆與問答解決率。" };
 
 export default async function StatsPage() {
-  const [stats, dict] = await Promise.all([getStats(), getDictionary()]);
+  const [stats, { locale, t }] = await Promise.all([getStats(), getI18n()]);
   const maxDaily = Math.max(1, ...stats.daily);
   const maxBoard = Math.max(1, ...stats.repliesByBoard.map((b) => b.count));
   const kpis = [
-    { label: "本週新主題", value: String(stats.threadsThisWeek) },
-    { label: "本週回覆", value: String(stats.repliesThisWeek) },
-    { label: "首次回覆中位數", value: `${stats.medianFirstReplyHours} 小時` },
-    { label: "問答解決率", value: `${Math.round(stats.qaSolvedRate * 100)}%` },
+    { label: t.stats.threadsThisWeek, value: String(stats.threadsThisWeek) },
+    { label: t.stats.repliesThisWeek, value: String(stats.repliesThisWeek) },
+    { label: t.stats.medianFirstReply, value: fmt(t.stats.hours, { n: stats.medianFirstReplyHours }) },
+    { label: t.stats.qaSolvedRate, value: `${Math.round(stats.qaSolvedRate * 100)}%` },
   ];
   return (
     <Columns>
       <div>
-        <span className="chip tone-grape">論壇數據</span>
+        <span className="chip tone-grape">{t.stats.chip}</span>
         <h1 className="page-title" style={{ marginTop: 8 }}>
-          社群脈動
+          {t.stats.title}
         </h1>
         <p className="page-sub">
-          數字直接來自論壇資料，不做估算。{dataSource() === "fixtures" && "目前顯示的是範例資料。"}
+          {t.stats.subtitle}
+          {dataSource() === "fixtures" && t.stats.sample}
         </p>
       </div>
       <div className="grid-4">
@@ -40,23 +42,23 @@ export default async function StatsPage() {
         ))}
       </div>
       <figure className="card card-pad" style={{ margin: 0 }}>
-        <figcaption style={{ fontWeight: 700, fontSize: 15, marginBottom: 14 }}>近 14 天每日新主題</figcaption>
-        <div className={styles.bars} role="img" aria-label={`近 14 天每日新主題數：${stats.daily.join("、")}`}>
+        <figcaption style={{ fontWeight: 700, fontSize: 15, marginBottom: 14 }}>{t.stats.daily}</figcaption>
+        <div className={styles.bars} role="img" aria-label={fmt(t.stats.dailyAria, { list: stats.daily.join(t.common.listSep) })}>
           {stats.daily.map((n, i) => (
-            <span key={i} className={styles.bar} style={{ height: `${(n / maxDaily) * 100}%` }} title={`${n} 個主題`} />
+            <span key={i} className={styles.bar} style={{ height: `${(n / maxDaily) * 100}%` }} title={plural(locale, n, t.stats.dayThreads)} />
           ))}
         </div>
         <div className="row muted" style={{ justifyContent: "space-between", fontSize: 12, marginTop: 6 }}>
-          <span>14 天前</span>
-          <span>今天</span>
+          <span>{t.stats.daysAgo}</span>
+          <span>{t.stats.today}</span>
         </div>
       </figure>
       <figure className="card card-pad" style={{ margin: 0 }}>
-        <figcaption style={{ fontWeight: 700, fontSize: 15, marginBottom: 14 }}>各看板本週回覆</figcaption>
+        <figcaption style={{ fontWeight: 700, fontSize: 15, marginBottom: 14 }}>{t.stats.byBoard}</figcaption>
         <div className="stack" style={{ gap: 10 }}>
           {stats.repliesByBoard.map((b) => (
             <div key={b.board} className={styles.hbar}>
-              <span className="text-2">{getBoard(b.board) ? boardText(dict, b.board).name : b.board}</span>
+              <span className="text-2">{getBoard(b.board) ? boardText(t, b.board).name : b.board}</span>
               <span className={styles.progress} aria-hidden="true">
                 <span className={styles.progressFill} style={{ display: "block", width: `${(b.count / maxBoard) * 100}%` }} />
               </span>

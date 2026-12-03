@@ -15,7 +15,11 @@ import { getBoard } from "@/lib/boards";
 import { dataSource, getThread, listThreads } from "@/lib/forum";
 import { upCount } from "@/lib/forum/query";
 import { boardText, cityLabel, jobCompany, jobPay, jobPlace } from "@/lib/i18n/labels";
-import { getDictionary } from "@/lib/i18n/server";
+import type { Dictionary } from "@/lib/i18n/dict";
+import { fmt, plural } from "@/lib/i18n/format";
+import type { Locale } from "@/lib/i18n/locales";
+import { rich } from "@/lib/i18n/rich";
+import { getI18n } from "@/lib/i18n/server";
 import type { Reply, ThreadDetail } from "@/lib/forum/types";
 
 // Prerender the newest threads; others render on first visit. Cache Components
@@ -54,6 +58,8 @@ interface ReplyContext {
   discussionId?: string;
   /** Viewer is the question's author on a Q&A thread. */
   canMarkAnswer: boolean;
+  locale: Locale;
+  t: Dictionary;
 }
 
 function ReplyItem({ reply, ctx }: { reply: Reply; ctx: ReplyContext }) {
@@ -80,7 +86,7 @@ function ReplyItem({ reply, ctx }: { reply: Reply; ctx: ReplyContext }) {
       />
       {reply.replies && reply.replies.length > 0 && (
         <details open>
-          <summary className={styles.childToggle}>{reply.replies.length} 則回覆</summary>
+          <summary className={styles.childToggle}>{plural(ctx.locale, reply.replies.length, ctx.t.common.replies)}</summary>
           <div className={styles.children}>
             {reply.replies.map((child) => (
               <div key={child.id}>
@@ -109,15 +115,15 @@ function ReplyItem({ reply, ctx }: { reply: Reply; ctx: ReplyContext }) {
   );
 }
 
-function JsonLd({ thread }: { thread: ThreadDetail }) {
+function JsonLd({ thread, url, anonymous }: { thread: ThreadDetail; url: string; anonymous: string }) {
   const data = {
     "@context": "https://schema.org",
     "@type": "DiscussionForumPosting",
     headline: thread.title,
     text: thread.excerpt,
     datePublished: thread.createdAt,
-    url: `/t/${thread.number}`,
-    author: { "@type": "Person", name: thread.anonymous ? "匿名" : thread.author.name },
+    url,
+    author: { "@type": "Person", name: thread.anonymous ? anonymous : thread.author.name },
     interactionStatistic: [
       { "@type": "InteractionCounter", interactionType: "https://schema.org/CommentAction", userInteractionCount: thread.replyCount },
       { "@type": "InteractionCounter", interactionType: "https://schema.org/LikeAction", userInteractionCount: upCount(thread.reactions) },
@@ -132,13 +138,15 @@ async function ThreadView({ params }: { params: PageProps<"/[lang]/t/[number]">[
   const thread = await load(params);
   if (!thread) notFound();
   const board = getBoard(thread.board);
-  const dict = await getDictionary();
+  const { locale, t: dict, href } = await getI18n();
   const shownReplies = thread.replies.length + (thread.answer ? 1 : 0);
   const viewer = await getViewer();
   const ctx: ReplyContext = {
     threadNumber: thread.number,
     discussionId: thread.id,
     canMarkAnswer: !!viewer && board?.kind === "qa" && !thread.anonymous && viewer.login === thread.author.login,
+    locale,
+    t: dict,
   };
   const pollTotal = thread.poll?.reduce((n, o) => n + o.votes, 0) ?? 0;
 
@@ -148,18 +156,18 @@ async function ThreadView({ params }: { params: PageProps<"/[lang]/t/[number]">[
       aside={
         <>
           <section className={`card ${styles.widget} stack`} style={{ gap: 12 }}>
-            <h2 style={{ margin: 0, fontSize: 15 }}>主題資訊</h2>
+            <h2 style={{ margin: 0, fontSize: 15 }}>{dict.thread.info}</h2>
             <div className={styles.infoRow}>
-              <span className="muted">發表</span>
+              <span className="muted">{dict.thread.posted}</span>
               <RelativeTime iso={thread.createdAt} />
             </div>
             <div className={styles.infoRow}>
-              <span className="muted">最後活動</span>
+              <span className="muted">{dict.thread.lastActive}</span>
               <RelativeTime iso={thread.lastActivityAt} />
             </div>
             <div className={styles.infoRow}>
-              <span className="muted">參與者</span>
-              <span>{thread.participants.length} 人</span>
+              <span className="muted">{dict.thread.participants}</span>
+              <span>{plural(locale, thread.participants.length, dict.thread.people)}</span>
             </div>
             {thread.participants.length > 0 && (
               <div className={styles.facepile}>
@@ -172,22 +180,22 @@ async function ThreadView({ params }: { params: PageProps<"/[lang]/t/[number]">[
             {thread.url && (
               <a href={thread.url} className="btn btn-quiet" style={{ justifyContent: "flex-start" }}>
                 <Icon name="github" size={16} />
-                在 GitHub 開啟
+                {dict.thread.openOnGitHub}
               </a>
             )}
           </section>
           {thread.related.length > 0 && (
             <section className={`card ${styles.widget}`}>
-              <h2 className={styles.widgetTitle}>相關主題</h2>
+              <h2 className={styles.widgetTitle}>{dict.thread.related}</h2>
               <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 12, fontSize: 14 }}>
                 {thread.related.map((r) => (
                   <li key={r.number}>
-                    <Link href={`/t/${r.number}`} style={{ color: "var(--text)", fontWeight: 600 }}>
+                    <Link href={href(`/t/${r.number}`)} style={{ color: "var(--text)", fontWeight: 600 }}>
                       {r.title}
                     </Link>
                     <div className="muted" style={{ fontSize: 12 }}>
-                      {getBoard(r.board) && boardText(dict, r.board).name} · {r.replyCount > 0 ? `${r.replyCount} 則回覆` : "尚無回覆"}
-                      {r.solved ? " · 已解決" : ""}
+                      {getBoard(r.board) && boardText(dict, r.board).name} · {r.replyCount > 0 ? plural(locale, r.replyCount, dict.common.replies) : dict.common.noReplies}
+                      {r.solved ? ` · ${dict.common.solved}` : ""}
                     </div>
                   </li>
                 ))}
@@ -197,18 +205,18 @@ async function ThreadView({ params }: { params: PageProps<"/[lang]/t/[number]">[
         </>
       }
     >
-      <JsonLd thread={thread} />
-      <nav aria-label="麵包屑" className="muted row" style={{ fontSize: 14, gap: 8 }}>
-        <Link href="/">動態牆</Link>
+      <JsonLd thread={thread} url={href(`/t/${thread.number}`)} anonymous={dict.thread.anonymous} />
+      <nav aria-label={dict.common.breadcrumb} className="muted row" style={{ fontSize: 14, gap: 8 }}>
+        <Link href={href("/")}>{dict.common.feed}</Link>
         <span aria-hidden="true">/</span>
-        <Link href={`/c/${thread.board}`}>{board && boardText(dict, board.slug).name}</Link>
+        <Link href={href(`/c/${thread.board}`)}>{board && boardText(dict, board.slug).name}</Link>
       </nav>
       <div className="stack" style={{ gap: 10 }}>
         <div className="row" style={{ gap: 8 }}>
           <BoardChip slug={thread.board} link />
           {thread.solved && <SolvedChip />}
           {thread.tags.map((g) => (
-            <Link key={g} href={`/search?tag=${encodeURIComponent(g)}`} className="tag">
+            <Link key={g} href={href(`/search?tag=${encodeURIComponent(g)}`)} className="tag">
               #{g}
             </Link>
           ))}
@@ -221,38 +229,38 @@ async function ThreadView({ params }: { params: PageProps<"/[lang]/t/[number]">[
           <Avatar member={thread.author} size={32} anonymous={thread.anonymous} />
           <MemberLink member={thread.author} anonymous={thread.anonymous} />
           <span className="muted" style={{ fontSize: 13 }}>
-            <RelativeTime iso={thread.createdAt} prefix="發表於 " />
+            <RelativeTime iso={thread.createdAt} prefix={dict.common.postedAt} />
           </span>
           {thread.url && (
             <a href={thread.url} style={{ marginLeft: "auto", fontSize: 13 }}>
-              在 GitHub 查看原文
+              {dict.thread.viewOriginal}
             </a>
           )}
         </div>
         <Markdown source={thread.body} />
         {thread.job && (
           <dl className="row text-2" style={{ gap: 18, fontSize: 14, margin: "12px 0 0" }}>
-            <div><dt className="muted" style={{ display: "inline" }}>公司 </dt><dd style={{ display: "inline", margin: 0 }}>{jobCompany(dict, thread.job)}</dd></div>
-            <div><dt className="muted" style={{ display: "inline" }}>地點 </dt><dd style={{ display: "inline", margin: 0 }}>{jobPlace(dict, thread.job.place)}</dd></div>
-            <div><dt className="muted" style={{ display: "inline" }}>薪資 </dt><dd style={{ display: "inline", margin: 0 }}>{jobPay(dict, thread.job)}</dd></div>
+            <div><dt className="muted" style={{ display: "inline" }}>{dict.thread.company} </dt><dd style={{ display: "inline", margin: 0 }}>{jobCompany(dict, thread.job)}</dd></div>
+            <div><dt className="muted" style={{ display: "inline" }}>{dict.thread.place} </dt><dd style={{ display: "inline", margin: 0 }}>{jobPlace(dict, thread.job.place)}</dd></div>
+            <div><dt className="muted" style={{ display: "inline" }}>{dict.thread.pay} </dt><dd style={{ display: "inline", margin: 0 }}>{jobPay(dict, thread.job)}</dd></div>
           </dl>
         )}
         {thread.meetup && (
           <dl className="row text-2" style={{ gap: 18, fontSize: 14, margin: "12px 0 0" }}>
-            <div><dt className="muted" style={{ display: "inline" }}>城市 </dt><dd style={{ display: "inline", margin: 0 }}>{cityLabel(dict, thread.meetup.city)}</dd></div>
-            <div><dt className="muted" style={{ display: "inline" }}>時間 </dt><dd style={{ display: "inline", margin: 0 }}>{thread.meetup.when || "見內文"}</dd></div>
-            <div><dt className="muted" style={{ display: "inline" }}>地點 </dt><dd style={{ display: "inline", margin: 0 }}>{thread.meetup.venue || "見內文"}</dd></div>
+            <div><dt className="muted" style={{ display: "inline" }}>{dict.thread.city} </dt><dd style={{ display: "inline", margin: 0 }}>{cityLabel(dict, thread.meetup.city)}</dd></div>
+            <div><dt className="muted" style={{ display: "inline" }}>{dict.thread.time} </dt><dd style={{ display: "inline", margin: 0 }}>{thread.meetup.when || dict.common.seeBody}</dd></div>
+            <div><dt className="muted" style={{ display: "inline" }}>{dict.thread.venue} </dt><dd style={{ display: "inline", margin: 0 }}>{thread.meetup.venue || dict.common.seeBody}</dd></div>
           </dl>
         )}
         {thread.poll && (
-          <section aria-label="投票結果" className="stack" style={{ gap: 10, marginTop: 16 }}>
+          <section aria-label={dict.thread.pollResults} className="stack" style={{ gap: 10, marginTop: 16 }}>
             {thread.pollQuestion && <strong>{thread.pollQuestion}</strong>}
             {thread.poll.map((o) => {
               const pct = pollTotal ? Math.round((o.votes / pollTotal) * 100) : 0;
               return (
                 <div key={o.label} className={styles.pollOption}>
                   <span>{o.label}</span>
-                  <span className="text-2">{pct}%（{o.votes} 票）</span>
+                  <span className="text-2">{plural(locale, o.votes, dict.thread.votes, { pct })}</span>
                   <span className={styles.pollBar} aria-hidden="true">
                     <span className={styles.pollFill} style={{ width: `${pct}%` }} />
                   </span>
@@ -275,10 +283,10 @@ async function ThreadView({ params }: { params: PageProps<"/[lang]/t/[number]">[
       </article>
 
       {thread.answer && (
-        <section aria-label="已採納的解答" className={`card ${styles.answer}`}>
+        <section aria-label={dict.thread.acceptedAnswer} className={`card ${styles.answer}`}>
           <div className={styles.answerLabel}>
             <Icon name="checkCircle" />
-            提問者採納的解答
+            {dict.thread.acceptedBy}
           </div>
           <div className="row" style={{ marginBottom: 12 }}>
             <Avatar member={thread.answer.author} size={32} />
@@ -301,17 +309,14 @@ async function ThreadView({ params }: { params: PageProps<"/[lang]/t/[number]">[
         </section>
       )}
 
-      <h2 style={{ margin: "8px 0 0", fontSize: 18 }}>{thread.replyCount} 則回覆</h2>
+      <h2 style={{ margin: "8px 0 0", fontSize: 18 }}>{plural(locale, thread.replyCount, dict.common.replies)}</h2>
       {shownReplies < thread.replyCount && (
         <p className="muted" style={{ margin: 0, fontSize: 13 }}>
-          {dataSource() === "fixtures" ? (
-            <>範例資料只收錄了其中 {shownReplies} 則。</>
-          ) : (
-            <>
-              這裡顯示前 {shownReplies} 則，
-              {thread.url ? <a href={thread.url}>到 GitHub 看全部回覆</a> : "其餘請到 GitHub 查看"}。
-            </>
-          )}
+          {dataSource() === "fixtures"
+            ? fmt(dict.thread.sampleReplies, { n: shownReplies })
+            : rich(fmt(dict.thread.firstReplies, { n: shownReplies }), {
+                rest: thread.url ? <a href={thread.url}>{dict.thread.allOnGitHub}</a> : dict.thread.restOnGitHub,
+              })}
         </p>
       )}
       {thread.replies.map((r) => (

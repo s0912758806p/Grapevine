@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { Columns } from "@/components/layout/Columns";
+import { getI18n } from "@/lib/i18n/server";
 
-export default function NotFound() {
+export default async function NotFound() {
+  const { t, href } = await getI18n();
   return (
     <Columns nav={false}>
       <div className="card empty">
-        <strong>找不到這個頁面</strong>
+        <strong>{t.notFound.title}</strong>
         <span style={{ fontSize: 14 }}>
-          主題可能已被刪除，或網址打錯了。<Link href="/">回到動態牆</Link>
+          {t.notFound.body}<Link href={href("/")}>{t.common.backToFeed}</Link>
         </span>
       </div>
     </Columns>
