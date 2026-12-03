@@ -291,10 +291,31 @@ async function BoardView({ params, searchParams }: { params: PageProps<"/[lang]/
   );
 }
 
+/**
+ * Loading state chosen per board. Every slug comes from generateStaticParams, so
+ * this resolves while prerendering and each board's static shell gets its own
+ * skeleton (the outer, generic fallback is only for slugs that aren't boards).
+ * Mirror boards (Weekly, Jobs) sync whole source repos and are always many
+ * screens long, so their skeleton reserves a screen: the footer starts below the
+ * fold instead of being pushed down on screen when the list streams in. The
+ * other boards can be nearly empty and end above the fold, where a tall
+ * placeholder would pull the footer up instead, so they keep the short one.
+ */
+async function BoardSkeleton({ params }: { params: PageProps<"/[lang]/c/[slug]">["params"] }) {
+  const { slug } = await params;
+  return (
+    <div className="container-narrow page">
+      <FeedSkeleton fillViewport={Boolean(getBoard(slug)?.mirror)} />
+    </div>
+  );
+}
+
 export default function BoardPage(props: PageProps<"/[lang]/c/[slug]">) {
   return (
     <Suspense fallback={<div className="container-narrow page"><FeedSkeleton /></div>}>
-      <BoardView params={props.params} searchParams={props.searchParams} />
+      <Suspense fallback={<BoardSkeleton params={props.params} />}>
+        <BoardView params={props.params} searchParams={props.searchParams} />
+      </Suspense>
     </Suspense>
   );
 }
