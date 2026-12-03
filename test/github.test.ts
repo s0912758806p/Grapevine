@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { requireBoard } from "@/lib/boards";
 import { safeReturnTo } from "@/lib/github/return-to";
 import { toTokenSet } from "@/lib/github/oauth";
-import { boardForCategory, mapDiscussion } from "@/lib/forum/github";
+import { boardForCategory, mapDiscussion, searchTerms } from "@/lib/forum/github";
 import { excerptOf, normalizeTags, parseMeta, withMeta } from "@/lib/forum/meta";
 import { jobFacts, mapIssue, type RawIssue } from "@/lib/forum/mirror";
 
@@ -25,6 +25,21 @@ describe("thread metadata comment", () => {
     expect(parseMeta("plain")).toEqual({ body: "plain", meta: {} });
     expect(parseMeta("text\n<!-- grapevine {oops} -->").meta).toEqual({});
     expect(withMeta("text  ", {})).toBe("text");
+  });
+
+  it("drops meta comments the member typed, so tags come only from the form", () => {
+    const spoof = 'hi\n<!-- grapevine {"tags":["a","b","c","d","e","f"],"meetup":{"city":"台北","when":"x","venue":"y"}} -->';
+    expect(withMeta(spoof, {})).toBe("hi");
+    expect(parseMeta(withMeta(spoof + "\n" + spoof.slice(3), { tags: ["react"] })).meta).toEqual({ tags: ["react"] });
+  });
+});
+
+describe("search terms", () => {
+  it("strips GitHub search qualifiers so a search can't leave the forum repo", () => {
+    expect(searchTerms("repo:other/private secret")).toBe("secret");
+    expect(searchTerms("-repo:x org:y user:z is:open react hooks")).toBe("react hooks");
+    expect(searchTerms("問題:如何 next.js")).toBe("問題:如何 next.js");
+    expect(searchTerms("repo:x")).toBe("");
   });
 
   it("normalizes tags", () => {
@@ -121,9 +136,20 @@ describe("mirrored issues", () => {
 describe("sign-in helpers", () => {
   it("only allows same-site return paths", () => {
     expect(safeReturnTo("/t/1?x=2")).toBe("/t/1?x=2");
+    expect(safeReturnTo("/c/jobs#top")).toBe("/c/jobs#top");
     for (const bad of [null, "", "https://evil.example", "//evil.example", "/\\evil.example", "/api/auth/login", "/login"]) {
       expect(safeReturnTo(bad)).toBe("/");
     }
+  });
+
+  it("rejects return paths that only become external after URL parsing", () => {
+    // Parsers strip tab/CR/LF, so these would otherwise resolve to //evil.example.
+    for (const bad of ["/\t/evil.example", "/\n/evil.example", "/\r/evil.example", "/\t\\evil.example", "/%2F/ok", "/./api/auth/login", "/x/../login"]) {
+      const out = safeReturnTo(bad);
+      expect(new URL(out, "https://site.example").origin).toBe("https://site.example");
+      expect(out.startsWith("/api/") || out === "/login").toBe(false);
+    }
+    expect(safeReturnTo("/\t/evil.example")).toBe("/");
   });
 
   it("converts token responses, including non-expiring tokens", () => {

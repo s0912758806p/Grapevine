@@ -151,8 +151,13 @@ docs/
   `src/lib/config.ts` 與 `session.ts` 標記為 `server-only`。
 - **最小權限**：會員登入不要求任何 OAuth scope，token 只能在安裝了 GitHub App 的論壇 repo 讀寫 Discussions；
   伺服器的讀取 token 只需要公開 repo 的唯讀權限。
-- **Session**：token 用 `SESSION_SECRET` 加密（JWE）後存在 httpOnly、SameSite=Lax 的 cookie（正式環境另加 Secure）；
-  登入流程用 `state` 防 CSRF，登入後的導回路徑只接受站內路徑（`return-to.ts`）。
+- **Session**：token 用 `SESSION_SECRET` 加密（JWE）後存在 httpOnly、SameSite=Lax 的 cookie
+  （正式環境另加 Secure，並用 `__Host-` 前綴防止子網域覆寫）；登出時會向 GitHub 撤銷 access token。
+  登入流程用 `state` 防 CSRF，登入後的導回路徑先解析網址、確認仍在站內才採用（`return-to.ts`）。
+- **安全標頭**：`next.config.ts` 對所有頁面加上 Content-Security-Policy（禁止被嵌入 iframe、腳本只能來自本站）、
+  X-Frame-Options、X-Content-Type-Options、Referrer-Policy、Permissions-Policy。
+- **輸入檢查**：Server Actions 在伺服器端檢查每個參數的格式與長度；搜尋會移除 `repo:` 等 GitHub 搜尋語法，
+  只回傳論壇 repo 的結果；標籤與聚會資訊只取自表單欄位，內文裡自行寫的隱藏註解會被移除。
 - **內容**：Markdown 經過 `rehype-sanitize` 過濾後才渲染；八卦牆不顯示作者，版規要求勿指名道姓、勿洩漏個資。
 - **檢查工具**：`npm run check:setup` 只回報每個設定是否就緒，不會印出密鑰的值。
 

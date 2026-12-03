@@ -43,14 +43,22 @@ export function parseMeta(body: string): { body: string; meta: ThreadMeta } {
   return { body: body.slice(0, match.index).trimEnd(), meta };
 }
 
+/**
+ * Appends the meta comment. Any meta comment the member typed at the end of the
+ * body is removed first, so tags and meetup pins only ever come from the
+ * validated form fields (otherwise a member could bypass the 5-tag limit or pin
+ * a non-meetup post on the map).
+ */
 export function withMeta(body: string, meta: ThreadMeta): string {
+  let text = body;
+  while (META_RE.test(text)) text = text.replace(META_RE, "");
   const clean: ThreadMeta = {};
   if (meta.tags?.length) clean.tags = meta.tags;
   if (meta.meetup) clean.meetup = meta.meetup;
-  if (!clean.tags && !clean.meetup) return body.trimEnd();
+  if (!clean.tags && !clean.meetup) return text.trimEnd();
   // "-->" inside JSON strings would end the comment early; escape it.
   const json = JSON.stringify(clean).replace(/--/g, "-\\u002d");
-  return `${body.trimEnd()}\n\n<!-- grapevine ${json} -->`;
+  return `${text.trimEnd()}\n\n<!-- grapevine ${json} -->`;
 }
 
 /** City → map coordinates for meetup pins (no geocoding service needed). */

@@ -144,6 +144,19 @@ function mapComment(c: GqlComment & { replies?: { nodes: GqlComment[] } }): Repl
 }
 
 // ── Adapter ───────────────────────────────────────────────
+/**
+ * Free-text part of a member's search, with GitHub search qualifiers removed
+ * (`repo:x`, `-org:y`, `is:open`, …) so the query can't reach beyond the forum repo.
+ * Returns "" when nothing searchable is left.
+ */
+export function searchTerms(q: string): string {
+  return q
+    .slice(0, 200)
+    .split(/\s+/)
+    .filter((word) => word && !/^-?[a-z_-]+:/i.test(word))
+    .join(" ");
+}
+
 export function createGithubAdapter(repo: ForumRepo, token: string): ForumAdapter {
   const vars = { owner: repo.owner, name: repo.name };
 
@@ -204,14 +217,19 @@ export function createGithubAdapter(repo: ForumRepo, token: string): ForumAdapte
     async listThreads(query: ThreadQuery) {
       // Free-text search uses GitHub search; everything else filters the recent window.
       if (query.q) {
+        // The search runs with the server's read token, so members must not be able
+        // to widen it with their own qualifiers (e.g. a second `repo:`).
+        const terms = searchTerms(query.q);
+        if (!terms) return [];
         const data = await graphql<{ search: { nodes: (GqlDiscussion | Record<string, never>)[] } }>(
           `query($q: String!) { search(type: DISCUSSION, query: $q, first: 30) { nodes { ... on Discussion { ${DISCUSSION} } } } }`,
-          { q: `repo:${repo.owner}/${repo.name} ${query.q}` },
+          { q: `repo:${repo.owner}/${repo.name} ${terms}` },
           token,
         );
         const info = await repoInfo();
+        const own = `https://github.com/${repo.owner}/${repo.name}/discussions/`.toLowerCase();
         const found = data.search.nodes
-          .filter((n): n is GqlDiscussion => "number" in n)
+          .filter((n): n is GqlDiscussion => "number" in n && n.url.toLowerCase().startsWith(own))
           .map((d) => mapDiscussion(d, info.pinned))
           .filter((t): t is Thread => t !== null);
         return applyQuery(found, { ...query, q: undefined });
