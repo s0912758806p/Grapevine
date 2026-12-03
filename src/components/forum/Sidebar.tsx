@@ -5,6 +5,7 @@
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { getHotTags, getLeaderboard, listThreads } from "@/lib/forum";
+import { threadPath } from "@/lib/forum/paths";
 import { cityLabel } from "@/lib/i18n/labels";
 import { plural } from "@/lib/i18n/format";
 import { getI18n, getLocale } from "@/lib/i18n/server";
@@ -74,7 +75,7 @@ export async function WeeklyCard() {
       <p className="text-2" style={{ margin: 0, fontSize: 13 }}>
         {t.sidebar.weeklyBody}
       </p>
-      <Link href={href(latest ? `/t/${latest.number}` : "/c/weekly")} style={{ fontSize: 14, fontWeight: 600 }}>
+      <Link href={href(latest ? threadPath(latest) : "/c/weekly")} style={{ fontSize: 14, fontWeight: 600 }}>
         {t.sidebar.weeklyCta}
       </Link>
     </section>

@@ -4,6 +4,7 @@
  */
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
+import { threadPath } from "@/lib/forum/paths";
 import { upCount } from "@/lib/forum/query";
 import type { Thread } from "@/lib/forum/types";
 import { getI18n } from "@/lib/i18n/server";
@@ -14,7 +15,7 @@ import styles from "./forum.module.css";
 
 export async function ThreadCard({ thread, showBoard = true }: { thread: Thread; showBoard?: boolean }) {
   const { t, href: localized } = await getI18n();
-  const href = localized(thread.href ?? `/t/${thread.number}`);
+  const href = localized(threadPath(thread));
   return (
     <article className={`card ${styles.threadCard}`}>
       <div className="row" style={{ gap: 8 }}>
