@@ -68,6 +68,9 @@
 
 /* ── Base ─────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; }
+/* Class rules like `display: block` would otherwise beat the `hidden` attribute
+   (e.g. the composer textarea stayed visible on the preview tab). */
+[hidden]:not([hidden="until-found"]) { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;

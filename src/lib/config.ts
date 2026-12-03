@@ -7,6 +7,17 @@ import "server-only";
 
 export const SITE_URL = (process.env.SITE_URL ?? "https://grapevine-six-gr925.vercel.app").replace(/\/$/, "");
 
+/**
+ * Optional cross-links between the production site and a demo deployment that
+ * runs on sample data (no GitHub variables). Neither is a secret.
+ * - `DEMO_SITE_URL` (set on production): login page offers "try the demo first".
+ * - `MAIN_SITE_URL` (set on the demo): banner and login page link back to production.
+ */
+export function siteLinks(): { demoUrl?: string; mainUrl?: string } {
+  const clean = (v?: string) => v?.trim().replace(/\/$/, "") || undefined;
+  return { demoUrl: clean(process.env.DEMO_SITE_URL), mainUrl: clean(process.env.MAIN_SITE_URL) };
+}
+
 export interface ForumRepo {
   owner: string;
   name: string;

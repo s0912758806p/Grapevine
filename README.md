@@ -5,6 +5,8 @@
 
 **網站入口：<https://grapevine-six-gr925.vercel.app/>**
 
+**示範站：<https://grapevine-demo-two.vercel.app/>**（範例資料，不用登入就能發文、回覆、投票，內容不會儲存）
+
 ![動態牆（桌面版）](docs/screenshots/home.png)
 
 ## 目前狀態
@@ -15,9 +17,15 @@
   問答看板的提問者可以採納解答。
 - 8 個看板對應的 Discussions 分類都已建立；週刊共讀與職缺另外同步顯示來源 repo 的內容。
 - 匿名八卦牆目前**只能投票、不能發文**，要等設定代發用的 bot 帳號。
+- 論壇還沒有主題時，動態牆會先顯示從週刊共讀與職缺同步過來的最新內容。
+- 示範站是另一個 Vercel 部署，沒有設定 GitHub，用範例資料展示完整的寫入流程（設定方式見 [DEPLOY.md](./DEPLOY.md)）。
 - 本機或 CI 沒有設定 GitHub 時，會改用內建的**範例資料**（頁面頂端有提示條），寫入動作只做檢查、不會儲存。
 
 ## 畫面
+
+示範站操作：瀏覽 → 回覆 → 發文與 Markdown 預覽 → 八卦牆可信度投票。
+
+![示範站操作流程](docs/screenshots/demo-walkthrough.gif)
 
 | 所有看板 | 深色模式 |
 |---|---|
