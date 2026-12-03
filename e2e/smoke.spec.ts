@@ -84,3 +84,13 @@ test("mobile-only elements are hidden on desktop and shown on phones", async ({ 
   await expect(page.getByRole("link", { name: "搜尋" })).toBeVisible();
   await expect(page.locator('nav.mobile-only[aria-label="看板"]')).toBeVisible();
 });
+
+test("no console errors or CSP violations on load", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("console", (m) => {
+    if (m.type() === "error") errors.push(m.text());
+  });
+  page.on("pageerror", (e) => errors.push(e.message));
+  for (const path of ["/", "/t/101", "/search?q=react"]) await page.goto(path);
+  expect(errors).toEqual([]);
+});

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { BottomNav } from "@/components/layout/Nav";
 import { DataBanner, Footer, TopBar } from "@/components/layout/Shell";
+import { SiteAnalytics } from "@/components/layout/SiteAnalytics";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
@@ -42,6 +43,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {children}
         <Footer />
         <BottomNav />
+        {/* Page views only, cookie-free; the script exists only on Vercel. */}
+        {process.env.VERCEL ? <SiteAnalytics /> : null}
       </body>
     </html>
   );

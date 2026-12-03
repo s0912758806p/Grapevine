@@ -113,7 +113,7 @@ src/
 │   └── robots.ts              # robots.txt
 ├── components/
 │   ├── Icon.tsx               # 線條圖示與 Logo
-│   ├── layout/                # 頂欄、側邊看板導覽、手機分頁列、三欄版型、深色模式切換、搜尋框
+│   ├── layout/                # 頂欄、側邊看板導覽、手機分頁列、三欄版型、深色模式切換、搜尋框、流量分析
 │   └── forum/                 # 主題卡片、動態牆、側欄小工具、互動元件、發文表單、聚會地圖
 └── lib/
     ├── config.ts              # 伺服器端環境變數（論壇 repo、GitHub App）
@@ -122,6 +122,7 @@ src/
     ├── levels.ts              # 等級與徽章計算
     ├── format.ts              # 日期與頭像格式化
     ├── bookmarks.ts           # 本機收藏
+    ├── analytics.ts           # 流量分析：送出前去掉網址的查詢字串
     ├── github/
     │   ├── graphql.ts         # GitHub GraphQL／REST 請求
     │   ├── oauth.ts           # GitHub App 使用者授權與 token 續期
@@ -199,6 +200,7 @@ flowchart LR
   只回傳論壇 repo 的結果；標籤與聚會資訊只取自表單欄位，內文裡自行寫的隱藏註解會被移除。
 - **內容**：Markdown 經過 `rehype-sanitize` 過濾後才渲染；八卦牆不顯示作者，版規要求勿指名道姓、勿洩漏個資。
 - **檢查工具**：`npm run check:setup` 只回報每個設定是否就緒，不會印出密鑰的值。
+- **隱私**：流量分析用 Vercel Web Analytics，只收頁面瀏覽統計，不用 cookie；網址的查詢字串（例如搜尋關鍵字）在送出前就去掉。
 
 請勿把 `.env.local` 或任何 token、client secret 提交進 repo（`.gitignore` 已排除 `.env*`）。
 發現安全問題時，請不要在公開的 issue 或討論中貼出細節，請照 [SECURITY.md](./SECURITY.md) 私下回報。

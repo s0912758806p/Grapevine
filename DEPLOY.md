@@ -112,6 +112,12 @@ GITHUB_READ_TOKEN="$(gh auth token)" npm run dev
 > v1 曾要求設定 `VITE_GITHUB_TOKEN`，那會被打包進公開的前端程式碼。如果正式站設定過，請到 GitHub 撤銷該 token，
 > 並從 Vercel 刪除這個變數。
 
+### 8. 流量分析（選用）
+
+程式已經裝好 Vercel Web Analytics（只在 Vercel 上載入，本機與 CI 不會送資料）。
+要開始收資料，到 Vercel 的專案頁 → **Analytics** → **Enable**；正式站和示範站各按一次。
+不需要任何環境變數，也不用 cookie 同意視窗。網址的查詢字串在送出前會被去掉。
+
 ## 自動部署流程
 
 兩個部署用的 GitHub Actions workflow 都會先跑 `npm run lint`、`npm test`、`npm run build`，全部通過才推到 `main`；
