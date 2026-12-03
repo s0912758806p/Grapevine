@@ -232,6 +232,22 @@ flowchart LR
 請勿把 `.env.local` 或任何 token、client secret 提交進 repo（`.gitignore` 已排除 `.env*`）。
 發現安全問題時，請不要在公開的 issue 或討論中貼出細節，請照 [SECURITY.md](./SECURITY.md) 私下回報。
 
+## Lighthouse 分數
+
+> 以下是 2026-12-03 對正式站量的快照（Lighthouse 13.6.0，未登入，手機為模擬的中階手機與網路）。
+
+| 頁面 | 效能 | 無障礙 | 最佳做法 | SEO |
+|---|---|---|---|---|
+| `/` 手機 | 79 | 100 | 100 | 100 |
+| `/` 桌面 | 99 | 100 | 100 | 100 |
+| `/c/weekly` 手機 | 86 | 100 | 100 | 100 |
+| `/c/weekly` 桌面 | 98 | 100 | 100 | 100 |
+| `/en` 手機 | 79 | 100 | 100 | 100 |
+| `/en` 桌面 | 99 | 100 | 100 | 100 |
+
+手機版的效能分數主要扣在版面位移（CLS 約 0.38–0.41）：動態牆是串流載入的，載入後把下方的側欄往下推。
+正式站目前還沒有論壇主題，所以沒有量主題頁。
+
 ## 技術
 
 Next.js 16（App Router、Cache Components、Partial Prefetching）· React 19 · TypeScript ·
