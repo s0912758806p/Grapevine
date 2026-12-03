@@ -5,6 +5,8 @@
 
 ## [Unreleased]
 
+- 流量分析：Vercel Web Analytics，不用 cookie，送出前去掉網址的查詢字串。
+- 修正手機版頂欄的搜尋圖示偏在左上角，沒有和深色模式按鈕對齊。
 - 這個 repo 的門面：OG 分享圖、`SECURITY.md`、這份 CHANGELOG、英文版 README、PR 的 CI 檢查與 Playwright 冒煙測試。
 
 ## [2.0.0] - 2026-12-03

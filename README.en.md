@@ -82,6 +82,8 @@ notifications, and an English UI.
   Referrer-Policy and Permissions-Policy.
 - Server-side input validation in every Server Action. Search strips GitHub qualifiers such as `repo:`.
   Markdown is sanitized with `rehype-sanitize`.
+- Privacy: traffic is measured with Vercel Web Analytics, page views only and no cookies. Query strings
+  (such as search terms) are removed from page URLs before they are sent.
 
 To report a vulnerability, see [SECURITY.md](./SECURITY.md).
 

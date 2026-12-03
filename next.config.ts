@@ -15,6 +15,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self'",
+  // Vercel Web Analytics loads /_vercel/insights/script.js and posts to /_vercel/insights/*: same origin, covered by 'self'.
   `connect-src 'self'${isDev ? " ws:" : ""}`,
   "object-src 'none'",
   "base-uri 'self'",

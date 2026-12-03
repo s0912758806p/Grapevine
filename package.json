@@ -15,6 +15,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@vercel/analytics": "2.0.1",
     "jose": "6.2.18",
     "leaflet": "1.9.4",
     "next": "16.4.6",
