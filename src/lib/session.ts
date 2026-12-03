@@ -8,13 +8,22 @@ import "server-only";
  *   is safe to call while rendering (inside a <Suspense> boundary).
  * - `getWriteSession()` is for Server Actions / Route Handlers: it refreshes an
  *   expiring access token and rewrites the cookie.
+ * - `endSession()` (sign-out) clears the cookie and revokes the access token at
+ *   GitHub, so a copied cookie stops working as well.
  */
 import { EncryptJWT, jwtDecrypt } from "jose";
 import { cookies } from "next/headers";
 import { githubApp } from "./config";
-import { refreshAccessToken, type TokenSet } from "./github/oauth";
+import { refreshAccessToken, revokeAccessToken, type TokenSet } from "./github/oauth";
 
-export const SESSION_COOKIE = "gv_session";
+const isProduction = process.env.NODE_ENV === "production";
+
+/**
+ * `__Host-` makes the browser accept the cookie only when it is Secure, has
+ * Path=/ and no Domain, so a subdomain can't set or overwrite it. Local dev runs
+ * on plain http, where Secure cookies may be refused, so it keeps the old name.
+ */
+export const SESSION_COOKIE = isProduction ? "__Host-gv_session" : "gv_session";
 const MAX_AGE_SECONDS = 60 * 60 * 24 * 30; // refresh tokens last ~6 months; re-login monthly
 
 export interface Viewer {
@@ -56,11 +65,19 @@ async function unseal(value: string): Promise<SessionPayload | null> {
 
 export const sessionCookieOptions = {
   httpOnly: true,
-  secure: process.env.NODE_ENV === "production",
+  secure: isProduction,
   sameSite: "lax" as const,
   path: "/",
   maxAge: MAX_AGE_SECONDS,
 };
+
+/**
+ * Expires the session cookie. A plain `delete()` omits Secure, and browsers
+ * ignore a `__Host-` Set-Cookie without Secure, so reuse the full options.
+ */
+function clearSession(store: Awaited<ReturnType<typeof cookies>>): void {
+  store.set(SESSION_COOKIE, "", { ...sessionCookieOptions, maxAge: 0 });
+}
 
 export async function getViewer(): Promise<Viewer | null> {
   const raw = (await cookies()).get(SESSION_COOKIE)?.value;
@@ -68,6 +85,15 @@ export async function getViewer(): Promise<Viewer | null> {
   const session = await unseal(raw);
   if (!session) return null;
   return { login: session.login, name: session.name, avatarUrl: session.avatarUrl };
+}
+
+/** Sign-out: deletes the cookie and revokes the access token at GitHub (best effort). */
+export async function endSession(): Promise<void> {
+  const store = await cookies();
+  const raw = store.get(SESSION_COOKIE)?.value;
+  clearSession(store);
+  const session = raw ? await unseal(raw) : null;
+  if (session) await revokeAccessToken(session.accessToken);
 }
 
 export type WriteSession = { viewer: Viewer; accessToken: string } | { error: "signed-out" | "expired" };
@@ -84,7 +110,7 @@ export async function getWriteSession(): Promise<WriteSession> {
   if (session.accessTokenExpiresAt - now > 5 * 60_000) return { viewer, accessToken: session.accessToken };
 
   if (!session.refreshToken || session.refreshTokenExpiresAt <= now) {
-    store.delete(SESSION_COOKIE);
+    clearSession(store);
     return { error: "expired" };
   }
   try {
@@ -92,7 +118,7 @@ export async function getWriteSession(): Promise<WriteSession> {
     store.set(SESSION_COOKIE, await sealSession({ ...viewer, ...tokens }), sessionCookieOptions);
     return { viewer, accessToken: tokens.accessToken };
   } catch {
-    store.delete(SESSION_COOKIE);
+    clearSession(store);
     return { error: "expired" };
   }
 }

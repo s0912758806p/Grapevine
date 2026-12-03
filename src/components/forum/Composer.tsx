@@ -208,14 +208,16 @@ export function Composer({ boards, initialBoard, cities }: { boards: ComposerBoa
             </label>
             <label className="text-2" style={{ fontSize: 13 }}>
               時間
-              <input name="when" className="field" placeholder="例如 12/6（六）14:00" style={{ marginTop: 4 }} />
+              <input name="when" className="field" placeholder="例如 12/6（六）14:00" maxLength={100} style={{ marginTop: 4 }} aria-invalid={!!err.when} />
             </label>
           </div>
           <label className="text-2" style={{ fontSize: 13 }}>
             地點
-            <input name="venue" className="field" placeholder="場地名稱或「線上」" style={{ marginTop: 4 }} />
+            <input name="venue" className="field" placeholder="場地名稱或「線上」" maxLength={100} style={{ marginTop: 4 }} aria-invalid={!!err.venue} />
           </label>
           {err.city && <p className={styles.error}>{err.city}</p>}
+          {err.when && <p className={styles.error}>{err.when}</p>}
+          {err.venue && <p className={styles.error}>{err.venue}</p>}
         </div>
       )}
 

@@ -9,7 +9,6 @@
  * Anonymous rumor posting is disabled until a bot account is configured.
  */
 import { updateTag } from "next/cache";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getBoard } from "@/lib/boards";
 import { githubApp } from "@/lib/config";
@@ -17,7 +16,7 @@ import { GitHubError } from "@/lib/github/graphql";
 import { dataSource } from "@/lib/forum";
 import { addComment, createDiscussion, setAnswer, setReaction, setUpvote, votePoll, type ReactionContent } from "@/lib/forum/github-write";
 import { MEETUP_CITIES, normalizeTags } from "@/lib/forum/meta";
-import { getWriteSession, SESSION_COOKIE } from "@/lib/session";
+import { endSession, getWriteSession } from "@/lib/session";
 
 export interface ActionState {
   ok: boolean;
@@ -36,6 +35,13 @@ function text(formData: FormData, key: string): string {
   const v = formData.get(key);
   return typeof v === "string" ? v.trim() : "";
 }
+
+// Server Actions are public endpoints: anyone can call them with any arguments,
+// so check shapes here even though the UI only sends valid values.
+const NODE_ID_RE = /^[A-Za-z0-9_=-]{1,100}$/;
+const isNodeId = (v: unknown): v is string => typeof v === "string" && NODE_ID_RE.test(v);
+const isThreadNumber = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v > 0;
+const MEETUP_FIELD_MAX = 100;
 
 /** Resolves the member's token, or an ActionState explaining why we can't write. */
 async function writer(): Promise<{ token: string } | ActionState> {
@@ -80,7 +86,9 @@ export async function createThread(_prev: ActionState | null, formData: FormData
   if (body.length > 20000) fieldErrors.body = "內文太長了（上限 20,000 字）。";
   if (rawTags && tags.length === 0) fieldErrors.tags = "標籤只能用文字、數字和 . _ + -。";
   if (tags.length > 5) fieldErrors.tags = "標籤最多 5 個。";
-  if (board?.kind === "meetup" && !MEETUP_CITIES[city]) fieldErrors.city = "請選擇城市。";
+  if (board?.kind === "meetup" && !Object.hasOwn(MEETUP_CITIES, city)) fieldErrors.city = "請選擇城市。";
+  if (text(formData, "when").length > MEETUP_FIELD_MAX) fieldErrors.when = `時間最多 ${MEETUP_FIELD_MAX} 個字。`;
+  if (text(formData, "venue").length > MEETUP_FIELD_MAX) fieldErrors.venue = `地點最多 ${MEETUP_FIELD_MAX} 個字。`;
   if (Object.keys(fieldErrors).length > 0) return { ok: false, message: "請修正標示的欄位。", fieldErrors };
 
   const w = await writer();
@@ -106,9 +114,12 @@ export async function createReply(_prev: ActionState | null, formData: FormData)
 
   const w = await writer();
   if (!("token" in w)) return w;
-  if (!discussionId || !Number.isInteger(threadNumber)) return { ok: false, message: "找不到要回覆的主題。" };
+  const replyTo = text(formData, "replyTo");
+  if (!isNodeId(discussionId) || !isThreadNumber(threadNumber) || (replyTo && !isNodeId(replyTo))) {
+    return { ok: false, message: "找不到要回覆的主題。" };
+  }
   try {
-    await addComment(w.token, discussionId, body, text(formData, "replyTo") || undefined);
+    await addComment(w.token, discussionId, body, replyTo || undefined);
   } catch (err) {
     return fromGitHubError(err);
   }
@@ -127,7 +138,14 @@ const CONTENT: Record<Exclude<ReactionKind, "up">, ReactionContent> = {
 
 /** Toggle an upvote or a reaction on a discussion or comment. */
 export async function react(input: { subjectId: string; threadNumber: number; kind: ReactionKind; on: boolean }): Promise<ActionState> {
-  if (!input.subjectId || !(input.kind === "up" || input.kind in CONTENT)) return { ok: false, message: "無效的操作。" };
+  if (
+    !isNodeId(input?.subjectId) ||
+    !isThreadNumber(input.threadNumber) ||
+    typeof input.on !== "boolean" ||
+    !(input.kind === "up" || Object.hasOwn(CONTENT, input.kind))
+  ) {
+    return { ok: false, message: "無效的操作。" };
+  }
   const w = await writer();
   if (!("token" in w)) return w;
   try {
@@ -142,7 +160,7 @@ export async function react(input: { subjectId: string; threadNumber: number; ki
 }
 
 export async function vote(input: { pollOptionId: string; threadNumber: number }): Promise<ActionState> {
-  if (!input.pollOptionId) return { ok: false, message: "無效的選項。" };
+  if (!isNodeId(input?.pollOptionId) || !isThreadNumber(input.threadNumber)) return { ok: false, message: "無效的選項。" };
   const w = await writer();
   if (!("token" in w)) return w;
   try {
@@ -156,7 +174,9 @@ export async function vote(input: { pollOptionId: string; threadNumber: number }
 
 /** Mark (or unmark) a reply as the accepted answer. GitHub only allows the question's author or maintainers. */
 export async function markAnswer(input: { commentId: string; threadNumber: number; on: boolean }): Promise<ActionState> {
-  if (!input.commentId) return { ok: false, message: "無效的回覆。" };
+  if (!isNodeId(input?.commentId) || !isThreadNumber(input.threadNumber) || typeof input.on !== "boolean") {
+    return { ok: false, message: "無效的回覆。" };
+  }
   const w = await writer();
   if (!("token" in w)) return w;
   try {
@@ -178,6 +198,6 @@ export async function postRumor(_prev: ActionState | null, formData: FormData): 
 }
 
 export async function signOut(): Promise<void> {
-  (await cookies()).delete(SESSION_COOKIE);
+  await endSession();
   redirect("/");
 }
