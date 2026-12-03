@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { requireBoard } from "@/lib/boards";
-import { localeFromReturnTo, safeReturnTo } from "@/lib/github/return-to";
+import { localeFromReturnTo, loginReturnTo, newThreadReturnTo, safeReturnTo } from "@/lib/github/return-to";
 import { crossSiteUrl } from "@/lib/config";
 import { toTokenSet } from "@/lib/github/oauth";
 import { boardForCategory, mapDiscussion, searchTerms } from "@/lib/forum/github";
@@ -156,6 +156,23 @@ describe("sign-in helpers", () => {
   it("keeps English return paths and refuses every language's login page", () => {
     expect(safeReturnTo("/en/t/101")).toBe("/en/t/101");
     for (const bad of ["/en/login", "/zh-TW/login", "/en/login?x=1"]) expect(safeReturnTo(bad)).toBe("/");
+  });
+
+  it("signing in from an English page without a return path comes back to English", () => {
+    expect(loginReturnTo("en", undefined)).toBe("/en");
+    expect(loginReturnTo("en", "/en/login")).toBe("/en");
+    expect(loginReturnTo("en", "//evil.example")).toBe("/en");
+    expect(loginReturnTo("en", "/en/t/101")).toBe("/en/t/101");
+    expect(loginReturnTo("zh-TW", undefined)).toBe("/");
+    expect(localeFromReturnTo(loginReturnTo("en", undefined))).toBe("en");
+  });
+
+  it("the composer's sign-in prompt returns to the composer in the page's language", () => {
+    expect(newThreadReturnTo("en", "qa")).toBe("/en/new?board=qa");
+    expect(newThreadReturnTo("en", "")).toBe("/en/new");
+    expect(newThreadReturnTo("zh-TW", "qa")).toBe("/new?board=qa");
+    expect(newThreadReturnTo("zh-TW", "a&b")).toBe("/new?board=a%26b");
+    expect(localeFromReturnTo(newThreadReturnTo("en", "qa"))).toBe("en");
   });
 
   it("reads the language from a return path", () => {

@@ -120,7 +120,7 @@ src/
 │   └── robots.ts              # robots.txt
 ├── components/
 │   ├── Icon.tsx               # 線條圖示與 Logo
-│   ├── layout/                # 頂欄、側邊看板導覽、手機分頁列、三欄版型、深色模式切換、搜尋框、流量分析
+│   ├── layout/                # 頂欄、側邊看板導覽、手機分頁列、三欄版型、深色模式切換、語言切換、搜尋框、流量分析
 │   └── forum/                 # 主題卡片、動態牆、側欄小工具、互動元件、發文表單、聚會地圖
 └── lib/
     ├── config.ts              # 伺服器端環境變數（論壇 repo、GitHub App）

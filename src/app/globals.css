@@ -2,7 +2,7 @@
  * Grapevine design system — tokens and shared component classes.
  * Values come from the Claude Design canvas ("Grapevine 論壇重設計", Tokens artboard).
  * Light is the default; dark applies via [data-theme="dark"] (set by the inline
- * script in layout.tsx) or the OS preference when the user has not chosen.
+ * THEME_SCRIPT in app/fonts.ts, run by app/[lang]/layout.tsx) or the OS preference when the user has not chosen.
  */
 
 :root {

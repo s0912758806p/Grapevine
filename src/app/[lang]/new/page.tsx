@@ -7,6 +7,7 @@ import { Columns } from "@/components/layout/Columns";
 import { BOARDS } from "@/lib/boards";
 import { dataSource, getBoardStatus } from "@/lib/forum";
 import { MEETUP_CITIES } from "@/lib/forum/meta";
+import { newThreadReturnTo } from "@/lib/github/return-to";
 import { boardText, cityLabel } from "@/lib/i18n/labels";
 import { rich } from "@/lib/i18n/rich";
 import { pageMetadata } from "@/lib/i18n/metadata";
@@ -19,12 +20,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function ComposerForViewer({ searchParams }: { searchParams: PageProps<"/[lang]/new">["searchParams"] }) {
-  const [sp, status, viewer, { t }] = await Promise.all([searchParams, getBoardStatus(), getViewer(), getI18n()]);
+  const [sp, status, viewer, { locale, t }] = await Promise.all([searchParams, getBoardStatus(), getViewer(), getI18n()]);
   const requested = typeof sp.board === "string" ? sp.board : "";
 
   if (dataSource() === "github" && !viewer) {
-    const returnTo = requested ? `/new?board=${encodeURIComponent(requested)}` : "/new";
-    return <SignInPrompt returnTo={returnTo}>{t.newThread.signInFirst}</SignInPrompt>;
+    return <SignInPrompt returnTo={newThreadReturnTo(locale, requested)}>{t.newThread.signInFirst}</SignInPrompt>;
   }
 
   const boards: ComposerBoard[] = BOARDS.map((b) => ({

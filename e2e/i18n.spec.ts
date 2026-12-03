@@ -94,9 +94,12 @@ for (const p of EN_PAGES) {
 
   test(`English page ${p} links stay in English`, async ({ page }) => {
     await page.goto(p);
-    // The language switch (hreflang) points at the Chinese page; /api/ routes aren't pages.
+    // The language switch (hreflang) points at the Chinese page. Sign-in links must return to an
+    // English page; other /api/ routes aren't pages.
     const hrefs = await page.locator('a[href^="/"]:not([hreflang])').evaluateAll((as) => as.map((a) => a.getAttribute("href")!));
-    expect(hrefs.filter((h) => !h.startsWith("/en") && !h.startsWith("/api/"))).toEqual([]);
+    const signInBackToEnglish = (h: string) => /^\/api\/auth\/login\?returnTo=%2Fen(%2F|%3F|$)/.test(h);
+    const otherApi = (h: string) => h.startsWith("/api/") && !h.startsWith("/api/auth/login");
+    expect(hrefs.filter((h) => !h.startsWith("/en") && !otherApi(h) && !signInBackToEnglish(h))).toEqual([]);
   });
 }
 

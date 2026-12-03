@@ -6,7 +6,7 @@ import { Icon } from "@/components/Icon";
 import { Avatar } from "@/components/forum/bits";
 import { Columns } from "@/components/layout/Columns";
 import { crossSiteUrl, githubApp, missingSignInEnv, siteLinks } from "@/lib/config";
-import { safeReturnTo } from "@/lib/github/return-to";
+import { loginReturnTo } from "@/lib/github/return-to";
 import { rich } from "@/lib/i18n/rich";
 import { pageMetadata } from "@/lib/i18n/metadata";
 import { getI18n } from "@/lib/i18n/server";
@@ -25,7 +25,7 @@ async function LoginPanel({ searchParams }: { searchParams: PageProps<"/[lang]/l
   const [sp, viewer, { locale, t, href }] = await Promise.all([searchParams, getViewer(), getI18n()]);
   const errors: Record<string, string> = t.login.errors;
   const error = typeof sp.error === "string" && Object.hasOwn(errors, sp.error) ? errors[sp.error] : undefined;
-  const returnTo = safeReturnTo(typeof sp.returnTo === "string" ? sp.returnTo : undefined);
+  const returnTo = loginReturnTo(locale, typeof sp.returnTo === "string" ? sp.returnTo : undefined);
   const configured = githubApp() !== null;
   const links = siteLinks();
 
