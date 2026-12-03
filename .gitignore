@@ -27,3 +27,7 @@ npm-debug.log*
 # tooling
 .vercel
 .claude
+
+# playwright
+/test-results/
+/playwright-report/
