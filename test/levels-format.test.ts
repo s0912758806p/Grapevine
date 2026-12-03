@@ -50,8 +50,15 @@ describe("format", () => {
 
   it("formats relative times in zh-TW", () => {
     const now = Date.parse("2026-11-23T08:00:00Z");
-    expect(formatRelative("2026-11-23T07:59:30Z", now)).toBe("剛剛");
-    expect(formatRelative("2026-11-23T06:00:00Z", now)).toBe("2 小時前");
-    expect(formatRelative("2026-11-20T08:00:00Z", now)).toBe("3 天前");
+    expect(formatRelative("2026-11-23T07:59:30Z", now, "zh-TW")).toBe("剛剛");
+    expect(formatRelative("2026-11-23T06:00:00Z", now, "zh-TW")).toBe("2 小時前");
+    expect(formatRelative("2026-11-20T08:00:00Z", now, "zh-TW")).toBe("3 天前");
+  });
+
+  it("formats relative times in English", () => {
+    const now = Date.parse("2026-11-23T08:00:00Z");
+    expect(formatRelative("2026-11-23T07:59:30Z", now, "en")).toBe("just now");
+    expect(formatRelative("2026-11-23T06:00:00Z", now, "en")).toBe("2 hours ago");
+    expect(formatRelative("2026-11-20T08:00:00Z", now, "en")).toBe("3 days ago");
   });
 });

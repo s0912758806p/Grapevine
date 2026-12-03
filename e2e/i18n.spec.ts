@@ -85,7 +85,7 @@ test("English rumor wall shows the English anonymous name", async ({ page }) => 
 
 // Pages whose body is mostly sample data stay fixme until the English fixtures land (Task 9).
 const DATA_PAGES = new Set(["/en", "/en/c/qa", "/en/t/101", "/en/u/ruo_yun", "/en/search?q=react", "/en/meetups"]);
-const EN_PAGES = ["/en", "/en/boards", "/en/c/qa", "/en/t/101", "/en/u/ruo_yun", "/en/stats", "/en/meetups", "/en/search?q=react", "/en/login", "/en/bookmarks"];
+const EN_PAGES = ["/en/new?board=qa", "/en", "/en/boards", "/en/c/qa", "/en/t/101", "/en/u/ruo_yun", "/en/stats", "/en/meetups", "/en/search?q=react", "/en/login", "/en/bookmarks"];
 for (const p of EN_PAGES) {
   test(`English page ${p} has no CJK in the UI`, async ({ page }) => {
     test.fixme(DATA_PAGES.has(p), "sample data is still Chinese until Task 9");
@@ -108,4 +108,30 @@ test("query strings survive on English pages", async ({ page }) => {
   await expect(page.locator('main a[href^="/en/t/"]').first()).toBeVisible();
   await page.goto("/en/c/jobs?place=remote");
   await expect(page.locator('main a[href^="/en/"]').first()).toBeVisible();
+});
+
+test("English composer tabs switch and preview Markdown", async ({ page }) => {
+  await page.goto("/en/new?board=qa");
+  const editor = page.locator("#t-body");
+  await editor.fill("List:\n\n- one\n- two");
+  await page.getByRole("tab", { name: "Preview" }).click();
+  await expect(editor).toBeHidden();
+  await expect(page.locator(".prose li")).toHaveCount(2);
+  await page.getByRole("tab", { name: "Write" }).click();
+  await expect(editor).toBeVisible();
+});
+
+test("English credibility vote toggles", async ({ page }) => {
+  await page.goto("/en/c/rumors");
+  const believe = page.getByRole("button", { name: /^Credible/ }).first();
+  await expect(believe).toHaveAttribute("aria-pressed", "false");
+  await believe.click();
+  await expect(believe).toHaveAttribute("aria-pressed", "true");
+});
+
+test("English dates are relative and in English", async ({ page }) => {
+  await page.goto("/en/c/qa");
+  const times = page.locator("main time");
+  await expect(times.first()).toHaveText(/ago|just now|yesterday|last |in /);
+  expect((await times.allInnerTexts()).join(" ").match(CJK)).toBeNull();
 });
