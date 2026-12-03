@@ -80,7 +80,7 @@ const nextConfig: NextConfig = {
         { source: "/", destination: "/zh-TW" },
         {
           source:
-            "/:path((?!en(?:/|$)|zh-TW(?:/|$)|api/|_next/|_vercel/|robots\\.txt$|sitemap\\.xml$|icon\\.svg$|og-image\\.png$|opengraph-image|twitter-image|build-info\\.json$).+)",
+            "/:path((?!en(?:/|$)|zh-TW(?:/|$)|api/|_next/|_vercel/|robots\\.txt$|sitemap\\.xml$|icon\\.svg$|og-image\\.png$|build-info\\.json$).+)",
           destination: "/zh-TW/:path",
         },
       ],

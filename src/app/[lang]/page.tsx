@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { FeedSkeleton, PinnedThreads, SortTabs, ThreadList } from "@/components/forum/Feed";
 import { HotTags, Leaderboard, NextMeetup, WeeklyCard } from "@/components/forum/Sidebar";
@@ -6,7 +7,13 @@ import { Columns } from "@/components/layout/Columns";
 import { BOARDS } from "@/lib/boards";
 import { parseSort } from "@/lib/forum/query";
 import { boardText } from "@/lib/i18n/labels";
+import { pageMetadata } from "@/lib/i18n/metadata";
 import { getI18n } from "@/lib/i18n/server";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale, t } = await getI18n();
+  return pageMetadata({ locale, dict: t, path: "/" });
+}
 
 async function Feed({ searchParams }: { searchParams: PageProps<"/[lang]">["searchParams"] }) {
   const sort = parseSort((await searchParams).sort);

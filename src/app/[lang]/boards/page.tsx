@@ -3,9 +3,13 @@ import Link from "next/link";
 import { Columns } from "@/components/layout/Columns";
 import { BOARDS } from "@/lib/boards";
 import { boardText } from "@/lib/i18n/labels";
+import { pageMetadata } from "@/lib/i18n/metadata";
 import { getI18n } from "@/lib/i18n/server";
 
-export const metadata: Metadata = { title: "所有看板", description: "Grapevine 的所有看板：技術問答、作者專欄、週刊共讀、職缺、八卦牆與在地聚會。" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale, t } = await getI18n();
+  return pageMetadata({ locale, dict: t, path: "/boards", title: t.meta.boardsTitle, description: t.meta.boardsDescription });
+}
 
 export default async function BoardsPage() {
   const { t, href } = await getI18n();

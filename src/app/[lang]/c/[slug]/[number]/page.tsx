@@ -18,6 +18,7 @@ import { BOARDS, getBoard } from "@/lib/boards";
 import { getMirrorThread, listThreads } from "@/lib/forum";
 import { boardText, jobCompany, jobPay, jobPlace } from "@/lib/i18n/labels";
 import { fmt } from "@/lib/i18n/format";
+import { pageMetadata } from "@/lib/i18n/metadata";
 import { getI18n } from "@/lib/i18n/server";
 
 export async function generateStaticParams() {
@@ -44,7 +45,8 @@ async function load(params: PageProps<"/[lang]/c/[slug]/[number]">["params"]) {
 export async function generateMetadata(props: PageProps<"/[lang]/c/[slug]/[number]">): Promise<Metadata> {
   const item = await load(props.params);
   if (!item) return {};
-  return { title: item.title, description: item.excerpt, alternates: { canonical: item.href } };
+  const { locale, t } = await getI18n();
+  return pageMetadata({ locale, dict: t, path: item.href ?? `/c/${item.board}/${item.number}`, title: item.title, description: item.excerpt, type: "article", publishedTime: item.createdAt });
 }
 
 async function MirrorView({ params }: { params: PageProps<"/[lang]/c/[slug]/[number]">["params"] }) {

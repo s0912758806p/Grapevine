@@ -158,3 +158,32 @@ test("sign-in errors land on the login page in the return path's language", asyn
   const zh = await request.get("/api/auth/login?returnTo=%2Ft%2F101", { maxRedirects: 0 });
   expect(zh.headers()["location"]).toMatch(/[^n]\/login\?error=not-configured$/);
 });
+
+test("English pages link their Chinese twin with hreflang", async ({ page }) => {
+  await page.goto("/en/t/101");
+  await expect(page.locator('link[rel="alternate"][hreflang="zh-Hant-TW"]')).toHaveAttribute("href", /\/t\/101$/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/en\/t\/101$/);
+});
+
+test("English page titles are English", async ({ page }) => {
+  for (const p of ["/en", "/en/stats", "/en/boards", "/en/c/jobs"]) {
+    await page.goto(p);
+    expect(await page.title(), p).not.toMatch(CJK);
+  }
+});
+
+test("share image is a static file referenced by og:image", async ({ page, request }) => {
+  const img = await request.get("/og-image.png");
+  expect(img.status()).toBe(200);
+  expect(img.headers()["content-type"]).toContain("image/png");
+  await page.goto("/");
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/og-image\.png$/);
+});
+
+test("sitemap lists both languages with hreflang alternates", async ({ request }) => {
+  const xml = await (await request.get("/sitemap.xml")).text();
+  expect(xml).toMatch(/<loc>[^<]*\/en\/t\/101<\/loc>/);
+  expect(xml).toMatch(/<loc>[^<]*\/t\/101<\/loc>/);
+  expect(xml).toMatch(/hreflang="zh-Hant-TW"/);
+  expect(xml).toMatch(/hreflang="en"/);
+});

@@ -10,6 +10,7 @@ import { Columns } from "@/components/layout/Columns";
 import { getLeaderboard, getProfile } from "@/lib/forum";
 import { upCount } from "@/lib/forum/query";
 import { fmt } from "@/lib/i18n/format";
+import { pageMetadata } from "@/lib/i18n/metadata";
 import { getI18n } from "@/lib/i18n/server";
 import { badgesFor, levelFor, levelTitle, xpFromStats } from "@/lib/levels";
 
@@ -28,7 +29,15 @@ export async function generateMetadata(props: PageProps<"/[lang]/u/[login]">): P
   const { login } = await props.params;
   const profile = await getProfile(login);
   if (!profile) return {};
-  return { title: `${profile.member.name}（@${profile.member.login}）`, description: profile.member.bio };
+  const { locale, t } = await getI18n();
+  const { member } = profile;
+  return pageMetadata({
+    locale,
+    dict: t,
+    path: `/u/${member.login}`,
+    title: fmt(t.meta.profileTitle, { name: member.name, login: member.login }),
+    description: member.bio || undefined,
+  });
 }
 
 const HEAT = ["var(--hm0)", "var(--hm1)", "var(--hm2)", "var(--hm3)", "var(--hm4)"];

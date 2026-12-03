@@ -8,10 +8,14 @@ import { Columns } from "@/components/layout/Columns";
 import { crossSiteUrl, githubApp, missingSignInEnv, siteLinks } from "@/lib/config";
 import { safeReturnTo } from "@/lib/github/return-to";
 import { rich } from "@/lib/i18n/rich";
+import { pageMetadata } from "@/lib/i18n/metadata";
 import { getI18n } from "@/lib/i18n/server";
 import { getViewer } from "@/lib/session";
 
-export const metadata: Metadata = { title: "登入", robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale, t } = await getI18n();
+  return pageMetadata({ locale, dict: t, path: "/login", title: t.meta.loginTitle, noindex: true });
+}
 
 /**
  * Sign-in page. Starts the GitHub App flow (/api/auth/login), shows errors from

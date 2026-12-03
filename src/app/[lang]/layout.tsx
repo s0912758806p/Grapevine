@@ -11,13 +11,15 @@ import "../globals.css";
 
 const SITE_URL = process.env.SITE_URL ?? "https://grapevine-six-gr925.vercel.app";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: { default: "Grapevine 開發者論壇", template: "%s｜Grapevine" },
-  description: "建立在 GitHub Discussions 上的開發者論壇：技術問答、作者專欄、週刊共讀、職缺、匿名八卦牆與在地聚會。",
-  openGraph: { type: "website", siteName: "Grapevine", locale: "zh_TW" },
-  twitter: { card: "summary_large_image" },
-};
+/** Site-wide defaults; each page adds its own canonical, hreflang and share fields via pageMetadata(). */
+export async function generateMetadata(): Promise<Metadata> {
+  const dict = await getDictionary();
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: { default: dict.meta.siteTitle, template: dict.meta.titleTemplate },
+    description: dict.meta.description,
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: [

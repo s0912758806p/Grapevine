@@ -9,10 +9,14 @@ import { dataSource, getBoardStatus } from "@/lib/forum";
 import { MEETUP_CITIES } from "@/lib/forum/meta";
 import { boardText, cityLabel } from "@/lib/i18n/labels";
 import { rich } from "@/lib/i18n/rich";
+import { pageMetadata } from "@/lib/i18n/metadata";
 import { getI18n } from "@/lib/i18n/server";
 import { getViewer } from "@/lib/session";
 
-export const metadata: Metadata = { title: "發表主題", robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale, t } = await getI18n();
+  return pageMetadata({ locale, dict: t, path: "/new", title: t.meta.newTitle, noindex: true });
+}
 
 async function ComposerForViewer({ searchParams }: { searchParams: PageProps<"/[lang]/new">["searchParams"] }) {
   const [sp, status, viewer, { t }] = await Promise.all([searchParams, getBoardStatus(), getViewer(), getI18n()]);

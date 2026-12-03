@@ -111,8 +111,7 @@ src/
 │   ├── actions.ts             # Server Actions：發文、回覆、反應、投票、採納解答、登出（匿名發文尚未開放）
 │   ├── api/auth/login/route.ts    # 開始 GitHub App 登入（state 防 CSRF）
 │   ├── api/auth/callback/route.ts # GitHub 回呼：換 token、建立加密 session
-│   ├── opengraph-image.png    # 分享預覽圖（twitter-image.png 是同一張）
-│   ├── sitemap.ts             # sitemap.xml
+│   ├── sitemap.ts             # sitemap.xml（每個網址中英各一筆，互列 hreflang）
 │   └── robots.ts              # robots.txt
 ├── components/
 │   ├── Icon.tsx               # 線條圖示與 Logo
@@ -132,6 +131,7 @@ src/
     │   ├── dict/              # 字典：zh-TW 是來源，en 的型別由它推導
     │   ├── labels.ts          # 看板、職缺、城市等資料鍵對應到字典文字
     │   ├── rich.ts            # 字典句子裡嵌連結（{link} 換成 React 節點）
+    │   ├── metadata.ts        # 每頁的標題、canonical、hreflang、分享預覽（pageMetadata）
     │   ├── server.ts          # Server Components 取得語言、字典與加語言前綴的 href（next/root-params）
     │   └── client.tsx         # Client Components 用的 I18nProvider／useI18n
     ├── github/
@@ -147,6 +147,8 @@ src/
         ├── meta.ts            # 藏在內文裡的標籤／聚會資訊、摘要
         ├── mirror.ts          # 同步看板（週刊、職缺）的 issue 轉換
         └── fixtures.ts        # 範例資料 adapter
+public/
+└── og-image.png               # 分享預覽圖（兩種語言共用，pageMetadata 引用）
 scripts/
 ├── check-setup.mjs            # npm run check:setup
 └── update-build-info.mjs      # 每日部署更新 public/build-info.json

@@ -5,9 +5,13 @@ import { getBoard } from "@/lib/boards";
 import { dataSource, getStats } from "@/lib/forum";
 import { boardText } from "@/lib/i18n/labels";
 import { fmt, plural } from "@/lib/i18n/format";
+import { pageMetadata } from "@/lib/i18n/metadata";
 import { getI18n } from "@/lib/i18n/server";
 
-export const metadata: Metadata = { title: "論壇數據", description: "Grapevine 每週新主題、回覆與問答解決率。" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale, t } = await getI18n();
+  return pageMetadata({ locale, dict: t, path: "/stats", title: t.meta.statsTitle, description: t.meta.statsDescription });
+}
 
 export default async function StatsPage() {
   const [stats, { locale, t }] = await Promise.all([getStats(), getI18n()]);

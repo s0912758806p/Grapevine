@@ -5,12 +5,13 @@ import { Columns } from "@/components/layout/Columns";
 import { listThreads } from "@/lib/forum";
 import { plural } from "@/lib/i18n/format";
 import { cityLabel } from "@/lib/i18n/labels";
+import { pageMetadata } from "@/lib/i18n/metadata";
 import { getI18n } from "@/lib/i18n/server";
 
-export const metadata: Metadata = {
-  title: "聚會地圖",
-  description: "台灣各地的前端讀書會、技術聚會與工作坊。",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale, t } = await getI18n();
+  return pageMetadata({ locale, dict: t, path: "/meetups", title: t.meta.meetupsTitle, description: t.meta.meetupsDescription });
+}
 
 export default async function MeetupsPage() {
   const [all, { locale, t, href }] = await Promise.all([listThreads({ board: "meetups", sort: "new" }), getI18n()]);

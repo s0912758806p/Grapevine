@@ -16,7 +16,8 @@ import { parseSort } from "@/lib/forum/query";
 import type { Thread } from "@/lib/forum/types";
 import { boardText, cityLabel, jobCompany, jobPay, jobPlace, jobType } from "@/lib/i18n/labels";
 import { fmt, plural } from "@/lib/i18n/format";
-import { getDictionary, getI18n } from "@/lib/i18n/server";
+import { pageMetadata } from "@/lib/i18n/metadata";
+import { getI18n } from "@/lib/i18n/server";
 import type { Dictionary } from "@/lib/i18n/dict";
 import type { Locale } from "@/lib/i18n/locales";
 
@@ -28,8 +29,9 @@ export async function generateMetadata(props: PageProps<"/[lang]/c/[slug]">): Pr
   const { slug } = await props.params;
   const board = getBoard(slug);
   if (!board) return {};
-  const text = boardText(await getDictionary(), board.slug);
-  return { title: text.name, description: text.description, alternates: { canonical: `/c/${board.slug}` } };
+  const { locale, t } = await getI18n();
+  const text = boardText(t, board.slug);
+  return pageMetadata({ locale, dict: t, path: `/c/${board.slug}`, title: text.name, description: text.description });
 }
 
 const BOARD_ICON: Record<Board["kind"], IconName> = {

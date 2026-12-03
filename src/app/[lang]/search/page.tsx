@@ -5,9 +5,13 @@ import { EmptyState, ThreadCard } from "@/components/forum/ThreadCard";
 import { Columns } from "@/components/layout/Columns";
 import { listThreads } from "@/lib/forum";
 import { fmt, plural } from "@/lib/i18n/format";
+import { pageMetadata } from "@/lib/i18n/metadata";
 import { getI18n } from "@/lib/i18n/server";
 
-export const metadata: Metadata = { title: "搜尋", robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale, t } = await getI18n();
+  return pageMetadata({ locale, dict: t, path: "/search", title: t.meta.searchTitle, noindex: true });
+}
 
 async function Results({ searchParams }: { searchParams: PageProps<"/[lang]/search">["searchParams"] }) {
   const sp = await searchParams;

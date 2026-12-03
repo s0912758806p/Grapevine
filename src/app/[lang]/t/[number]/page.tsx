@@ -19,6 +19,7 @@ import type { Dictionary } from "@/lib/i18n/dict";
 import { fmt, plural } from "@/lib/i18n/format";
 import type { Locale } from "@/lib/i18n/locales";
 import { rich } from "@/lib/i18n/rich";
+import { pageMetadata } from "@/lib/i18n/metadata";
 import { getI18n } from "@/lib/i18n/server";
 import type { Reply, ThreadDetail } from "@/lib/forum/types";
 
@@ -45,12 +46,8 @@ async function load(params: PageProps<"/[lang]/t/[number]">["params"]) {
 export async function generateMetadata(props: PageProps<"/[lang]/t/[number]">): Promise<Metadata> {
   const thread = await load(props.params);
   if (!thread) return {};
-  return {
-    title: thread.title,
-    description: thread.excerpt,
-    alternates: { canonical: `/t/${thread.number}` },
-    openGraph: { type: "article", title: thread.title, description: thread.excerpt, publishedTime: thread.createdAt },
-  };
+  const { locale, t } = await getI18n();
+  return pageMetadata({ locale, dict: t, path: `/t/${thread.number}`, title: thread.title, description: thread.excerpt, type: "article", publishedTime: thread.createdAt });
 }
 
 interface ReplyContext {
