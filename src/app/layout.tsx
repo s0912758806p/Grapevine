@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   title: { default: "Grapevine 開發者論壇", template: "%s｜Grapevine" },
   description: "建立在 GitHub Discussions 上的開發者論壇：技術問答、作者專欄、週刊共讀、職缺、匿名八卦牆與在地聚會。",
   openGraph: { type: "website", siteName: "Grapevine", locale: "zh_TW" },
-  twitter: { card: "summary" },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {

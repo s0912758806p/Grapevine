@@ -114,8 +114,11 @@ GITHUB_READ_TOKEN="$(gh auth token)" npm run dev
 
 ## 自動部署流程
 
-兩個 GitHub Actions workflow 都會先跑 `npm run lint`、`npm test`、`npm run build`，全部通過才推到 `main`；
+兩個部署用的 GitHub Actions workflow 都會先跑 `npm run lint`、`npm test`、`npm run build`，全部通過才推到 `main`；
 Vercel 透過自己的 GitHub App webhook 部署 `main`。CI 不需要上述密鑰：沒有設定時會用範例資料建置。
+
+- **CI**（`.github/workflows/ci.yml`）：每個 PR 和推到 `main` 時跑 lint、型別檢查、單元測試、build，
+  再用 Playwright 對建置結果跑冒煙測試。只檢查、不部署，README 的 CI 徽章就是它。
 
 - **Auto Deploy**（`.github/workflows/Auto-deploy.yml`）：推到 `dev` 後，檢查通過就快轉 `release` 與 `main`。
 - **Daily Safe Deploy**（`.github/workflows/daily-deploy.yml`）：每天更新 `public/build-info.json`，檢查通過才提交並推到 `main`。

@@ -1,5 +1,8 @@
 # Grapevine
 
+[![CI](https://github.com/s0912758806p/Grapevine/actions/workflows/ci.yml/badge.svg)](https://github.com/s0912758806p/Grapevine/actions/workflows/ci.yml)
+繁體中文｜[English](./README.en.md)
+
 建立在 **GitHub Discussions** 上的開發者論壇：技術問答、作者專欄、週刊共讀、職缺、匿名八卦牆與在地聚會。
 以 **Next.js 16（App Router）** 打造，主題頁與看板頁在伺服器端渲染，方便搜尋引擎收錄。
 
@@ -74,8 +77,9 @@ npm run dev
 | `npm run dev` | 開發伺服器 |
 | `npm run build` | 正式建置（CI 的硬性關卡） |
 | `npm run lint` | ESLint |
-| `npm run typecheck` | TypeScript 型別檢查 |
+| `npm run typecheck` | 產生路由型別（`next typegen`）後做 TypeScript 型別檢查 |
 | `npm test` | Vitest 單元測試（含本 README 的結構檢查） |
+| `npm run test:e2e` | Playwright 冒煙測試：建置後用範例資料啟動，測首頁、回覆、發文預覽、投票、安全標頭、手機寬度（本機用已安裝的 Chrome） |
 | `npm run check:setup` | 檢查 `.env.local`、GitHub 連線與 Discussions 分類是否就緒（不會印出密鑰） |
 
 環境變數範本在 `.env.example`，各變數的用途與取得方式見 [DEPLOY.md](./DEPLOY.md)。
@@ -104,6 +108,7 @@ src/
 │   ├── login/page.tsx         # 登入頁
 │   ├── api/auth/login/route.ts    # 開始 GitHub App 登入（state 防 CSRF）
 │   ├── api/auth/callback/route.ts # GitHub 回呼：換 token、建立加密 session
+│   ├── opengraph-image.png    # 分享預覽圖（twitter-image.png 是同一張）
 │   ├── sitemap.ts             # sitemap.xml
 │   └── robots.ts              # robots.txt
 ├── components/
@@ -133,12 +138,24 @@ src/
 scripts/
 ├── check-setup.mjs            # npm run check:setup
 └── update-build-info.mjs      # 每日部署更新 public/build-info.json
-test/                          # Vitest 測試
+test/                          # Vitest 單元測試
+e2e/                           # Playwright 冒煙測試
 docs/
 └── screenshots/               # README 用的正式站截圖
 ```
 
 ## 資料架構
+
+```mermaid
+flowchart LR
+  V[瀏覽器] -->|頁面請求| N[Next.js 16<br>Vercel]
+  V -->|Server Actions 寫入| N
+  N -->|讀取：use cache + 伺服器唯讀 token| D[(GitHub Discussions<br>論壇 repo)]
+  N -->|寫入：會員自己的 GitHub App token| D
+  N -->|同步：唯讀| M[(ruanyf/weekly<br>f2etw/jobs Issues)]
+  V -->|登入| G[GitHub App 授權] -->|callback| N
+  N -.->|加密 session cookie| V
+```
 
 頁面只透過 `src/lib/forum/index.ts` 讀資料。那裡的每個函式都用 `"use cache"` 加上 `cacheLife`，
 由 Next.js 負責預先渲染與重新驗證，再交給 adapter（`ForumAdapter`，定義在 `types.ts`）。
@@ -152,6 +169,20 @@ docs/
 - **範例資料 adapter**（`fixtures.ts`）：沒有設定 GitHub 時使用，時間以固定時刻計算，排序結果穩定。
 - **登入**：GitHub App 的使用者授權。token 只能操作安裝了 App 的論壇 repo，存在用 `SESSION_SECRET` 加密的 httpOnly cookie，
   過期前自動續期。
+
+## 設計決策與取捨
+
+| 決策 | 為什麼 | 代價 |
+|---|---|---|
+| **用 GitHub Discussions 當資料庫** | 不用維護資料庫；會員發文在 GitHub 上就是本人；網站關掉內容也還在 | 受 GitHub API 速率限制；資料欄位只能用 Discussions 有的 |
+| **GitHub App，而不是 OAuth App** | 使用者 token 不需要任何 OAuth scope，只能操作安裝了 App 的論壇 repo | 要另外安裝 App、設定 Discussions 權限 |
+| **所有讀取都經過 `"use cache"`** | 頁面可以預先渲染、對 GitHub 的請求大幅減少；寫入後用 `updateTag` 立即更新 | 快取失效要靠 tag 管理，資料最多晚幾分鐘 |
+| **標籤存在內文的 HTML 註解** | 一般會員沒有權限替 Discussion 加 label | 寫入時要清掉使用者自己寫的註解，避免偽造 |
+| **先不加資料庫** | 目前功能都不需要 | 匿名發文、跨裝置收藏、站內通知要等加了資料庫或 bot 帳號才能做 |
+| **示範站用同一份程式、換成範例資料 adapter** | 不想授權的訪客也能試完整的寫入流程；不用維護第二套程式 | 範例資料要跟著功能更新 |
+| **CSP 用靜態設定，不用 nonce** | nonce 會讓每個頁面都變成動態渲染，失去預先渲染 | `script-src` 必須允許 inline script |
+
+**接下來想做的**：用 bot 帳號代發的匿名八卦、在網站上編輯／刪除自己的文章、站內通知、英文介面。
 
 ## 安全
 
@@ -170,7 +201,7 @@ docs/
 - **檢查工具**：`npm run check:setup` 只回報每個設定是否就緒，不會印出密鑰的值。
 
 請勿把 `.env.local` 或任何 token、client secret 提交進 repo（`.gitignore` 已排除 `.env*`）。
-發現安全問題時，請不要在公開的 issue 或討論中貼出細節或可重現的攻擊步驟，請先私下通知維護者。
+發現安全問題時，請不要在公開的 issue 或討論中貼出細節，請照 [SECURITY.md](./SECURITY.md) 私下回報。
 
 ## 技術
 
