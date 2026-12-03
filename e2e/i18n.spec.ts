@@ -135,3 +135,26 @@ test("English dates are relative and in English", async ({ page }) => {
   await expect(times.first()).toHaveText(/ago|just now|yesterday|last |in /);
   expect((await times.allInnerTexts()).join(" ").match(CJK)).toBeNull();
 });
+
+test("reply on an English page shows an English status", async ({ page }) => {
+  await page.goto("/en/t/101");
+  await page.locator('textarea[name="body"]').first().fill("Put the error boundary outside Suspense so the whole block swaps.");
+  await page.getByRole("button", { name: /Post reply/ }).first().click();
+  await expect(page.getByRole("status").first()).toContainText(/not (be )?saved/i);
+});
+
+test("composer validation is English on /en", async ({ page }) => {
+  await page.goto("/en/new?board=qa");
+  await page.getByRole("button", { name: /Publish/ }).click();
+  await expect(page.getByRole("status")).toBeVisible();
+  await expect(page.getByRole("status")).not.toContainText(CJK);
+  await expect(page.locator("main")).not.toContainText(/[㐀-鿿]{2,}/);
+});
+
+test("sign-in errors land on the login page in the return path's language", async ({ request }) => {
+  // Sample-data mode has no GitHub App, so the route answers with the not-configured error.
+  const en = await request.get("/api/auth/login?returnTo=%2Fen%2Ft%2F101", { maxRedirects: 0 });
+  expect(en.headers()["location"]).toMatch(/\/en\/login\?error=not-configured$/);
+  const zh = await request.get("/api/auth/login?returnTo=%2Ft%2F101", { maxRedirects: 0 });
+  expect(zh.headers()["location"]).toMatch(/[^n]\/login\?error=not-configured$/);
+});

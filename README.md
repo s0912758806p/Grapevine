@@ -137,7 +137,7 @@ src/
     ├── github/
     │   ├── graphql.ts         # GitHub GraphQL／REST 請求
     │   ├── oauth.ts           # GitHub App 使用者授權與 token 續期
-    │   └── return-to.ts       # 登入後導回的路徑檢查（防 open redirect）
+    │   └── return-to.ts       # 登入後導回的路徑檢查（防 open redirect）與它的語言
     └── forum/
         ├── index.ts           # 頁面唯一的資料入口（"use cache" + cacheLife）
         ├── types.ts           # 論壇資料模型與 adapter 介面

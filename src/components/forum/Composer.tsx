@@ -15,6 +15,8 @@ import { createThread, type ActionState } from "@/app/actions";
 import { Icon } from "@/components/Icon";
 import type { Board } from "@/lib/boards";
 import { useI18n } from "@/lib/i18n/client";
+import type { MessageCode } from "@/lib/i18n/dict";
+import { fmt } from "@/lib/i18n/format";
 import { FormStatus } from "./Interactive";
 import styles from "./composer.module.css";
 
@@ -51,7 +53,7 @@ export function Composer({ boards, initialBoard, cities }: { boards: ComposerBoa
   // The saved draft is only readable in the browser, so offer it after hydration instead of rendering it on the server.
   const hasSavedDraft = useSyncExternalStore(noopSubscribe, () => readDraft() !== null, () => false);
   const [tab, setTab] = useState<"write" | "preview">("write");
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const c = t.composer;
   // Clear the saved draft as the post goes out; put it back if the post fails.
   const [state, action, pending] = useActionState(async (prev: ActionState | null, formData: FormData) => {
@@ -72,6 +74,7 @@ export function Composer({ boards, initialBoard, cities }: { boards: ComposerBoa
   }, null);
   const current = boards.find((b) => b.slug === draft.board);
   const err = state?.fieldErrors ?? {};
+  const msg = (code?: MessageCode) => (code ? fmt(t.actions[code], state?.params) : undefined);
 
   function update(patch: Partial<Draft>) {
     setDraft((d) => {
@@ -87,6 +90,7 @@ export function Composer({ boards, initialBoard, cities }: { boards: ComposerBoa
 
   return (
     <form action={action} className="stack" style={{ gap: 22 }}>
+      <input type="hidden" name="lang" value={locale} />
       {hasSavedDraft && !restored && !draft.title && !draft.body && (
         <div className="notice tone-grape">
           <Icon name="info" />
@@ -125,7 +129,7 @@ export function Composer({ boards, initialBoard, cities }: { boards: ComposerBoa
             </label>
           ))}
         </div>
-        {err.board && <p className={styles.error}>{err.board}</p>}
+        {err.board && <p className={styles.error}>{msg(err.board)}</p>}
       </fieldset>
 
       <div>
@@ -143,7 +147,7 @@ export function Composer({ boards, initialBoard, cities }: { boards: ComposerBoa
           aria-describedby="t-title-hint"
         />
         <p id="t-title-hint" className="hint">
-          {err.title ?? c.titleHint}
+          {msg(err.title) ?? c.titleHint}
         </p>
       </div>
 
@@ -187,14 +191,14 @@ export function Composer({ boards, initialBoard, cities }: { boards: ComposerBoa
           </div>
         )}
       </div>
-      {err.body && <p className={styles.error}>{err.body}</p>}
+      {err.body && <p className={styles.error}>{msg(err.body)}</p>}
 
       <div>
         <label className="label" htmlFor="t-tags">
           {c.tags}
         </label>
         <input id="t-tags" name="tags" className="field" value={draft.tags} onChange={(e) => update({ tags: e.target.value })} placeholder="react, suspense" />
-        {err.tags && <p className={styles.error}>{err.tags}</p>}
+        {err.tags && <p className={styles.error}>{msg(err.tags)}</p>}
       </div>
 
       {current?.kind === "meetup" && (
@@ -222,9 +226,9 @@ export function Composer({ boards, initialBoard, cities }: { boards: ComposerBoa
             {c.venue}
             <input name="venue" className="field" placeholder={c.venuePlaceholder} maxLength={100} style={{ marginTop: 4 }} aria-invalid={!!err.venue} />
           </label>
-          {err.city && <p className={styles.error}>{err.city}</p>}
-          {err.when && <p className={styles.error}>{err.when}</p>}
-          {err.venue && <p className={styles.error}>{err.venue}</p>}
+          {err.city && <p className={styles.error}>{msg(err.city)}</p>}
+          {err.when && <p className={styles.error}>{msg(err.when)}</p>}
+          {err.venue && <p className={styles.error}>{msg(err.venue)}</p>}
         </div>
       )}
 

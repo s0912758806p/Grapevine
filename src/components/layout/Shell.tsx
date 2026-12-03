@@ -9,7 +9,7 @@ import { Suspense } from "react";
 import { signOut } from "@/app/actions";
 import { Icon, Logo } from "@/components/Icon";
 import { Avatar } from "@/components/forum/bits";
-import { siteLinks } from "@/lib/config";
+import { crossSiteUrl, siteLinks } from "@/lib/config";
 import { dataSource, forumRepoUrl } from "@/lib/forum";
 import type { Dictionary } from "@/lib/i18n/dict";
 import { localePath, type Locale } from "@/lib/i18n/locales";
@@ -51,6 +51,7 @@ async function UserMenu({ locale, dict }: { locale: Locale; dict: Dictionary }) 
           {dict.shell.myBookmarks}
         </Link>
         <form action={signOut}>
+          <input type="hidden" name="lang" value={locale} />
           <button type="submit" className={styles.menuItem}>
             <Icon name="back" />
             {dict.shell.signOut}
@@ -95,7 +96,7 @@ export async function TopBar() {
 
 export async function DataBanner() {
   if (dataSource() !== "fixtures") return null;
-  const dict = await getDictionary();
+  const [dict, locale] = await Promise.all([getDictionary(), getLocale()]);
   const { mainUrl } = siteLinks();
   return (
     <div className={styles.banner} role="note">
@@ -104,7 +105,7 @@ export async function DataBanner() {
         {mainUrl ? (
           <span>
             {dict.shell.demoBanner}
-            <a href={mainUrl}>{dict.shell.goToMain}</a>
+            <a href={crossSiteUrl(mainUrl, locale)}>{dict.shell.goToMain}</a>
           </span>
         ) : (
           <span>{dict.shell.sampleBanner}</span>

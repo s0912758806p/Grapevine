@@ -5,7 +5,7 @@ import { signOut } from "@/app/actions";
 import { Icon } from "@/components/Icon";
 import { Avatar } from "@/components/forum/bits";
 import { Columns } from "@/components/layout/Columns";
-import { githubApp, missingSignInEnv, siteLinks } from "@/lib/config";
+import { crossSiteUrl, githubApp, missingSignInEnv, siteLinks } from "@/lib/config";
 import { safeReturnTo } from "@/lib/github/return-to";
 import { rich } from "@/lib/i18n/rich";
 import { getI18n } from "@/lib/i18n/server";
@@ -18,7 +18,7 @@ export const metadata: Metadata = { title: "登入", robots: { index: false } };
  * the callback, and lets a signed-in member see who they are or sign out.
  */
 async function LoginPanel({ searchParams }: { searchParams: PageProps<"/[lang]/login">["searchParams"] }) {
-  const [sp, viewer, { t, href }] = await Promise.all([searchParams, getViewer(), getI18n()]);
+  const [sp, viewer, { locale, t, href }] = await Promise.all([searchParams, getViewer(), getI18n()]);
   const errors: Record<string, string> = t.login.errors;
   const error = typeof sp.error === "string" && Object.hasOwn(errors, sp.error) ? errors[sp.error] : undefined;
   const returnTo = safeReturnTo(typeof sp.returnTo === "string" ? sp.returnTo : undefined);
@@ -40,6 +40,7 @@ async function LoginPanel({ searchParams }: { searchParams: PageProps<"/[lang]/l
             {t.login.myProfile}
           </Link>
           <form action={signOut}>
+            <input type="hidden" name="lang" value={locale} />
             <button type="submit" className="btn">
               {t.login.signOut}
             </button>
@@ -65,7 +66,7 @@ async function LoginPanel({ searchParams }: { searchParams: PageProps<"/[lang]/l
           </a>
           {links.demoUrl && (
             <p className="text-2" style={{ margin: 0, fontSize: 14 }}>
-              {rich(t.login.tryDemo, { link: <a href={links.demoUrl}>{t.login.demo}</a> })}
+              {rich(t.login.tryDemo, { link: <a href={crossSiteUrl(links.demoUrl, locale)}>{t.login.demo}</a> })}
             </p>
           )}
         </>
@@ -73,7 +74,7 @@ async function LoginPanel({ searchParams }: { searchParams: PageProps<"/[lang]/l
         <p className="notice tone-amber" style={{ margin: 0 }}>
           <Icon name="info" className="ico-sm" />
           <span>
-            {rich(t.login.demoNote, { link: <a href={links.mainUrl}>{t.login.main}</a> })}
+            {rich(t.login.demoNote, { link: <a href={crossSiteUrl(links.mainUrl, locale)}>{t.login.main}</a> })}
           </span>
         </p>
       ) : (

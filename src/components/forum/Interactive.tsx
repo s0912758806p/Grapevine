@@ -18,12 +18,12 @@ import styles from "./forum.module.css";
 export function FormStatus({ state }: { state: ActionState | null }) {
   const pathname = usePathname();
   const { t } = useI18n();
-  if (!state || !state.message) return null;
+  if (!state || !state.code) return null;
   return (
     <p role="status" className={`notice ${state.ok ? "tone-vine" : "tone-amber"}`} style={{ margin: 0 }}>
       <Icon name={state.ok ? "check" : "info"} className="ico-sm" />
       <span>
-        {state.message}
+        {fmt(t.actions[state.code], state.params)}
         {state.needsLogin && (
           <>
             {" "}

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { requireBoard } from "@/lib/boards";
-import { safeReturnTo } from "@/lib/github/return-to";
+import { localeFromReturnTo, safeReturnTo } from "@/lib/github/return-to";
+import { crossSiteUrl } from "@/lib/config";
 import { toTokenSet } from "@/lib/github/oauth";
 import { boardForCategory, mapDiscussion, searchTerms } from "@/lib/forum/github";
 import { excerptOf, normalizeTags, parseMeta, withMeta } from "@/lib/forum/meta";
@@ -150,6 +151,27 @@ describe("sign-in helpers", () => {
       expect(out.startsWith("/api/") || out === "/login").toBe(false);
     }
     expect(safeReturnTo("/\t/evil.example")).toBe("/");
+  });
+
+  it("keeps English return paths and refuses every language's login page", () => {
+    expect(safeReturnTo("/en/t/101")).toBe("/en/t/101");
+    for (const bad of ["/en/login", "/zh-TW/login", "/en/login?x=1"]) expect(safeReturnTo(bad)).toBe("/");
+  });
+
+  it("reads the language from a return path", () => {
+    expect(localeFromReturnTo("/en/t/101")).toBe("en");
+    expect(localeFromReturnTo("/en")).toBe("en");
+    expect(localeFromReturnTo("/en?sort=new")).toBe("en");
+    expect(localeFromReturnTo("/t/101")).toBe("zh-TW");
+    expect(localeFromReturnTo("/english")).toBe("zh-TW");
+    expect(localeFromReturnTo(null)).toBe("zh-TW");
+  });
+
+  it("builds links to the other site in the same language", () => {
+    expect(crossSiteUrl("https://demo.example", "zh-TW")).toBe("https://demo.example");
+    expect(crossSiteUrl("https://demo.example", "en")).toBe("https://demo.example/en");
+    expect(crossSiteUrl("https://demo.example", "en", "/t/1")).toBe("https://demo.example/en/t/1");
+    expect(crossSiteUrl("https://demo.example", "zh-TW", "/t/1")).toBe("https://demo.example/t/1");
   });
 
   it("converts token responses, including non-expiring tokens", () => {
