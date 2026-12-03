@@ -1,6 +1,8 @@
 /* Forum building blocks: thread cards, thread page, replies, sidebar widgets. */
 
 .threadCard { padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
+/* FeedSkeleton fillViewport: reserve a screen's height so later content starts below the fold. */
+.skeletonFill { min-height: 100vh; }
 .threadTitle { margin: 0; font-size: 17px; line-height: 1.45; }
 .threadTitle a { color: var(--text); }
 .threadTitle a:hover { color: var(--grape); }

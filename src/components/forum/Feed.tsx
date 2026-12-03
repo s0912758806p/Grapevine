@@ -94,10 +94,18 @@ export async function PinnedThreads({ board = "announcements" }: { board?: strin
   );
 }
 
-export async function FeedSkeleton() {
+/**
+ * Loading placeholder for a streamed thread list. With `fillViewport` it is at
+ * least one viewport tall, so whatever follows it in the static shell (the home
+ * page's sidebar, which sits below the feed on mobile, and the footer) starts
+ * below the fold and isn't pushed down on screen when the much taller real feed
+ * streams in (that push was the home page's mobile layout shift). Only for feeds
+ * that reliably fill the screen: a short result would pull that content up instead.
+ */
+export async function FeedSkeleton({ fillViewport = false }: { fillViewport?: boolean }) {
   const { t } = await getI18n();
   return (
-    <div className="stack" aria-busy="true" aria-label={t.common.loading}>
+    <div className={fillViewport ? `stack ${styles.skeletonFill}` : "stack"} aria-busy="true" aria-label={t.common.loading}>
       {[0, 1, 2].map((i) => (
         <div key={i} className={`card ${styles.threadCard}`}>
           <div style={{ width: "30%", height: 20, borderRadius: 6, background: "var(--surface-2)" }} />
