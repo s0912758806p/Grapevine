@@ -188,7 +188,11 @@ textarea.field { padding: 12px 14px; resize: vertical; line-height: 1.7; }
 .page-title { margin: 0; font-size: clamp(24px, 3vw, 30px); }
 .page-sub { margin: 4px 0 0; color: var(--text-2); font-size: 15px; }
 
-.mobile-only { display: none; }
+/* Hidden from 768px up. Below that the element keeps its own display
+   (e.g. .icon-btn stays inline-flex), so nothing is reset to block/inline. */
+@media (min-width: 768px) {
+  .mobile-only { display: none !important; }
+}
 
 @media (max-width: 1023px) {
   .col-nav { display: none; }
@@ -200,7 +204,6 @@ textarea.field { padding: 12px 14px; resize: vertical; line-height: 1.7; }
   .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid-2 { grid-template-columns: minmax(0, 1fr); }
   .desktop-only { display: none !important; }
-  .mobile-only { display: revert; }
   body { padding-bottom: 76px; }
 }
 

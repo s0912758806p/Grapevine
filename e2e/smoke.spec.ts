@@ -63,3 +63,24 @@ test("no horizontal scroll at phone width", async ({ page }) => {
     expect(overflow, path).toBeLessThanOrEqual(0);
   }
 });
+
+test("mobile header icons line up", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/");
+  // Compare the icons, not their buttons: the bug left the buttons aligned but
+  // pushed the search icon into the top-left corner of its link.
+  const search = await page.getByRole("link", { name: "搜尋" }).locator("svg").boundingBox();
+  const theme = await page.getByRole("button", { name: /切換為/ }).locator("svg").boundingBox();
+  expect(search && theme).toBeTruthy();
+  expect(Math.abs(search!.y - theme!.y)).toBeLessThanOrEqual(0.5);
+  expect(Math.abs(search!.height - theme!.height)).toBeLessThanOrEqual(0.5);
+});
+
+test("mobile-only elements are hidden on desktop and shown on phones", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "搜尋" })).toBeHidden();
+  await page.setViewportSize({ width: 375, height: 812 });
+  await expect(page.getByRole("link", { name: "搜尋" })).toBeVisible();
+  await expect(page.locator('nav.mobile-only[aria-label="看板"]')).toBeVisible();
+});
