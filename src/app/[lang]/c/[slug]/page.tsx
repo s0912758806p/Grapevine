@@ -17,7 +17,7 @@ import type { Thread } from "@/lib/forum/types";
 import { boardText, cityLabel, jobCompany, jobPay, jobPlace, jobType } from "@/lib/i18n/labels";
 import { fmt, plural } from "@/lib/i18n/format";
 import { pageMetadata } from "@/lib/i18n/metadata";
-import { getI18n } from "@/lib/i18n/server";
+import { getI18n, getLocale } from "@/lib/i18n/server";
 import type { Dictionary } from "@/lib/i18n/dict";
 import type { Locale } from "@/lib/i18n/locales";
 
@@ -64,7 +64,7 @@ async function JobList({ searchParams }: { searchParams: SearchParams }) {
     return href(s ? `/c/jobs?${s}` : "/c/jobs");
   };
   const { locale, t: dict, href } = await getI18n();
-  const jobs = (await listThreads({ board: "jobs", sort: "new" })).filter(
+  const jobs = (await listThreads({ board: "jobs", sort: "new" }, await getLocale())).filter(
     (t) => (!place || t.job?.place === place) && (!type || t.job?.type === type),
   );
   return (
@@ -141,7 +141,7 @@ function JobCard({ thread, dict, locale, href }: { thread: Thread; dict: Diction
 }
 
 async function RumorWall() {
-  const [rumors, { t: dict, href }] = await Promise.all([listThreads({ board: "rumors", sort: "new" }), getI18n()]);
+  const [rumors, { t: dict, href }] = await Promise.all([listThreads({ board: "rumors", sort: "new" }, await getLocale()), getI18n()]);
   return (
     <>
       <RumorBox planned={dataSource() !== "fixtures"} />
@@ -171,7 +171,7 @@ async function RumorWall() {
 }
 
 async function MeetupList() {
-  const [meetups, { locale, t: dict, href }] = await Promise.all([listThreads({ board: "meetups", sort: "new" }), getI18n()]);
+  const [meetups, { locale, t: dict, href }] = await Promise.all([listThreads({ board: "meetups", sort: "new" }, await getLocale()), getI18n()]);
   return (
     <>
       <Link href={href("/meetups")} className="btn" style={{ alignSelf: "flex-start" }}>

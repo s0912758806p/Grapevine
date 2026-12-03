@@ -6,7 +6,7 @@
 import type { MetadataRoute } from "next";
 import { BOARDS } from "@/lib/boards";
 import { listThreads } from "@/lib/forum";
-import { LOCALES, localePath } from "@/lib/i18n/locales";
+import { DEFAULT_LOCALE, LOCALES, localePath } from "@/lib/i18n/locales";
 
 const SITE_URL = process.env.SITE_URL ?? "https://grapevine-six-gr925.vercel.app";
 
@@ -19,7 +19,8 @@ function both(path: string, extra: Omit<Entry, "url" | "alternates">): Entry[] {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const threads = await listThreads({ sort: "new" });
+  // Thread numbers and dates are the same in both languages.
+  const threads = await listThreads({ sort: "new" }, DEFAULT_LOCALE);
   return [
     ...both("/", { changeFrequency: "hourly", priority: 1 }),
     ...BOARDS.flatMap((b) => both(`/c/${b.slug}`, { changeFrequency: "hourly", priority: 0.8 })),

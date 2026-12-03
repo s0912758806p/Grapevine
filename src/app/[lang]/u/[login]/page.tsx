@@ -11,7 +11,7 @@ import { getLeaderboard, getProfile } from "@/lib/forum";
 import { upCount } from "@/lib/forum/query";
 import { fmt } from "@/lib/i18n/format";
 import { pageMetadata } from "@/lib/i18n/metadata";
-import { getI18n } from "@/lib/i18n/server";
+import { getI18n, getLocale } from "@/lib/i18n/server";
 import { badgesFor, levelFor, levelTitle, xpFromStats } from "@/lib/levels";
 
 // Prerender active members; Cache Components needs at least one entry (see /t/[number]).
@@ -27,7 +27,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata(props: PageProps<"/[lang]/u/[login]">): Promise<Metadata> {
   const { login } = await props.params;
-  const profile = await getProfile(login);
+  const profile = await getProfile(login, await getLocale());
   if (!profile) return {};
   const { locale, t } = await getI18n();
   const { member } = profile;
@@ -45,7 +45,7 @@ const heatLevel = (n: number) => (n === 0 ? 0 : n <= 1 ? 1 : n <= 3 ? 2 : n <= 6
 
 async function ProfileView({ params }: { params: PageProps<"/[lang]/u/[login]">["params"] }) {
   const { login } = await params;
-  const profile = await getProfile(decodeURIComponent(login));
+  const profile = await getProfile(decodeURIComponent(login), await getLocale());
   if (!profile) notFound();
   const { member, stats } = profile;
   const level = levelFor(xpFromStats(stats));

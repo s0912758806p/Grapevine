@@ -6,7 +6,7 @@ import { Columns } from "@/components/layout/Columns";
 import { listThreads } from "@/lib/forum";
 import { fmt, plural } from "@/lib/i18n/format";
 import { pageMetadata } from "@/lib/i18n/metadata";
-import { getI18n } from "@/lib/i18n/server";
+import { getI18n, getLocale } from "@/lib/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getI18n();
@@ -21,7 +21,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/[lang]/sear
   if (!q && !tag) {
     return <EmptyState title={t.searchPage.promptTitle} body={t.searchPage.promptBody} />;
   }
-  const results = await listThreads({ q: q || undefined, tag: tag || undefined, sort: "new" });
+  const results = await listThreads({ q: q || undefined, tag: tag || undefined, sort: "new" }, await getLocale());
   const label = tag ? `#${tag}` : fmt(t.searchPage.query, { q });
   return (
     <>

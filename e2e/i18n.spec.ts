@@ -83,12 +83,9 @@ test("English rumor wall shows the English anonymous name", async ({ page }) => 
   await expect(page.locator("main article").getByText("匿名葡萄")).toHaveCount(0);
 });
 
-// Pages whose body is mostly sample data stay fixme until the English fixtures land (Task 9).
-const DATA_PAGES = new Set(["/en", "/en/c/qa", "/en/t/101", "/en/u/ruo_yun", "/en/search?q=react", "/en/meetups"]);
 const EN_PAGES = ["/en/new?board=qa", "/en", "/en/boards", "/en/c/qa", "/en/t/101", "/en/u/ruo_yun", "/en/stats", "/en/meetups", "/en/search?q=react", "/en/login", "/en/bookmarks"];
 for (const p of EN_PAGES) {
   test(`English page ${p} has no CJK in the UI`, async ({ page }) => {
-    test.fixme(DATA_PAGES.has(p), "sample data is still Chinese until Task 9");
     await page.goto(p);
     const text = await page.locator("body").innerText();
     const cjk = text.replace("中文", "").match(CJK);

@@ -20,7 +20,7 @@ import { fmt, plural } from "@/lib/i18n/format";
 import type { Locale } from "@/lib/i18n/locales";
 import { rich } from "@/lib/i18n/rich";
 import { pageMetadata } from "@/lib/i18n/metadata";
-import { getI18n } from "@/lib/i18n/server";
+import { getI18n, getLocale } from "@/lib/i18n/server";
 import type { Reply, ThreadDetail } from "@/lib/forum/types";
 
 // Prerender the newest threads; others render on first visit. Cache Components
@@ -40,7 +40,7 @@ async function load(params: PageProps<"/[lang]/t/[number]">["params"]) {
   const { number } = await params;
   const n = Number(number);
   if (!Number.isInteger(n) || n <= 0) return null;
-  return getThread(n);
+  return getThread(n, await getLocale());
 }
 
 export async function generateMetadata(props: PageProps<"/[lang]/t/[number]">): Promise<Metadata> {

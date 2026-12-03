@@ -50,7 +50,8 @@ flowchart LR
 
 - **Reads** go through `src/lib/forum/index.ts` only. Every function there is a `"use cache"` function with
   `cacheLife`, backed by a `ForumAdapter`: either GitHub Discussions (`github.ts`) or built-in sample data
-  (`fixtures.ts`).
+  (`fixtures/`). The sample data comes in both languages (same threads, separate text tables), so `/en`
+  on the demo site is fully English; GitHub content is cached once for both languages.
 - **Writes** are Server Actions (`src/app/actions.ts`) that use the signed-in member's own GitHub App token,
   so posts appear under the member's name on GitHub. After a write, `updateTag` refreshes the affected caches.
 - **Sign-in** uses the GitHub App user-to-server flow. Tokens are stored in a JWE-encrypted, httpOnly cookie

@@ -6,7 +6,7 @@ import { listThreads } from "@/lib/forum";
 import { plural } from "@/lib/i18n/format";
 import { cityLabel } from "@/lib/i18n/labels";
 import { pageMetadata } from "@/lib/i18n/metadata";
-import { getI18n } from "@/lib/i18n/server";
+import { getI18n, getLocale } from "@/lib/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getI18n();
@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function MeetupsPage() {
-  const [all, { locale, t, href }] = await Promise.all([listThreads({ board: "meetups", sort: "new" }), getI18n()]);
+  const [all, { locale, t, href }] = await Promise.all([listThreads({ board: "meetups", sort: "new" }, await getLocale()), getI18n()]);
   const meetups = all.filter((th) => th.meetup);
   const pins = meetups.map((th) => ({
     number: th.number,

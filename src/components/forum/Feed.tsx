@@ -5,7 +5,7 @@
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { listThreads } from "@/lib/forum";
-import { getI18n } from "@/lib/i18n/server";
+import { getI18n, getLocale } from "@/lib/i18n/server";
 import { SORTS } from "@/lib/forum/query";
 import { fmt } from "@/lib/i18n/format";
 import type { SortKey } from "@/lib/forum/types";
@@ -33,7 +33,7 @@ export async function SortTabs({ basePath, current, extra = "" }: { basePath: st
 }
 
 export async function ThreadList({ board, sort, showBoard = true }: { board?: string; sort: SortKey; showBoard?: boolean }) {
-  const [all, { t }] = await Promise.all([listThreads({ board, sort }), getI18n()]);
+  const [all, { t }] = await Promise.all([listThreads({ board, sort }, await getLocale()), getI18n()]);
   const threads = all.filter((th) => !th.pinned);
   if (threads.length === 0) {
     if (!board) return <SyncedFallback />;
@@ -61,7 +61,7 @@ const FALLBACK_PER_BOARD = 4;
  * labelled as synced), so a first-time visitor still sees how the feed works.
  */
 async function SyncedFallback() {
-  const [weekly, jobs] = await Promise.all([listThreads({ board: "weekly", sort: "new" }), listThreads({ board: "jobs", sort: "new" })]);
+  const [weekly, jobs] = await Promise.all([listThreads({ board: "weekly", sort: "new" }, await getLocale()), listThreads({ board: "jobs", sort: "new" }, await getLocale())]);
   const synced = [...weekly.slice(0, FALLBACK_PER_BOARD), ...jobs.slice(0, FALLBACK_PER_BOARD)];
   const { t } = await getI18n();
   return (
@@ -75,7 +75,7 @@ async function SyncedFallback() {
 }
 
 export async function PinnedThreads({ board = "announcements" }: { board?: string }) {
-  const [all, { t, href }] = await Promise.all([listThreads({ board, sort: "new" }), getI18n()]);
+  const [all, { t, href }] = await Promise.all([listThreads({ board, sort: "new" }, await getLocale()), getI18n()]);
   const pinned = all.filter((th) => th.pinned);
   return (
     <>

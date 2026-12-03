@@ -7,13 +7,13 @@ import { Icon } from "@/components/Icon";
 import { getHotTags, getLeaderboard, listThreads } from "@/lib/forum";
 import { cityLabel } from "@/lib/i18n/labels";
 import { plural } from "@/lib/i18n/format";
-import { getI18n } from "@/lib/i18n/server";
+import { getI18n, getLocale } from "@/lib/i18n/server";
 import { levelLabel } from "@/lib/levels";
 import { Avatar } from "./bits";
 import styles from "./forum.module.css";
 
 export async function Leaderboard() {
-  const [leaders, { locale, t, href }] = await Promise.all([getLeaderboard(), getI18n()]);
+  const [leaders, { locale, t, href }] = await Promise.all([getLeaderboard(await getLocale()), getI18n()]);
   if (leaders.length === 0) return null;
   return (
     <section className={`card ${styles.widget}`} aria-labelledby="leaders-h">
@@ -45,7 +45,7 @@ export async function Leaderboard() {
 }
 
 export async function HotTags() {
-  const [tags, { t, href }] = await Promise.all([getHotTags(), getI18n()]);
+  const [tags, { t, href }] = await Promise.all([getHotTags(await getLocale()), getI18n()]);
   if (tags.length === 0) return null;
   return (
     <section className={`card ${styles.widget}`} aria-labelledby="tags-h">
@@ -64,7 +64,7 @@ export async function HotTags() {
 }
 
 export async function WeeklyCard() {
-  const [[latest], { t, href }] = await Promise.all([listThreads({ board: "weekly", sort: "new", limit: 1 }), getI18n()]);
+  const [[latest], { t, href }] = await Promise.all([listThreads({ board: "weekly", sort: "new", limit: 1 }, await getLocale()), getI18n()]);
   return (
     <section className={`card ${styles.widget} stack`} style={{ gap: 8 }}>
       <span className="chip tone-amber" style={{ alignSelf: "flex-start" }}>
@@ -82,7 +82,7 @@ export async function WeeklyCard() {
 }
 
 export async function NextMeetup() {
-  const [[next], { t, href }] = await Promise.all([listThreads({ board: "meetups", sort: "new", limit: 1 }), getI18n()]);
+  const [[next], { t, href }] = await Promise.all([listThreads({ board: "meetups", sort: "new", limit: 1 }, await getLocale()), getI18n()]);
   if (!next?.meetup) return null;
   return (
     <section className={`card ${styles.widget} stack`} style={{ gap: 8 }}>

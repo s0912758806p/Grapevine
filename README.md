@@ -139,14 +139,19 @@ src/
     │   ├── oauth.ts           # GitHub App 使用者授權與 token 續期
     │   └── return-to.ts       # 登入後導回的路徑檢查（防 open redirect）與它的語言
     └── forum/
-        ├── index.ts           # 頁面唯一的資料入口（"use cache" + cacheLife）
+        ├── index.ts           # 頁面唯一的資料入口（"use cache" + cacheLife，依語言分快取）
+        ├── cache-locale.ts    # 快取的語言鍵：範例資料分語言，GitHub 共用一份
         ├── types.ts           # 論壇資料模型與 adapter 介面
         ├── query.ts           # 排序與篩選（熱門分數等）
         ├── github.ts          # GitHub Discussions adapter（讀取）
         ├── github-write.ts    # GitHub Discussions 寫入（用會員自己的 token）
         ├── meta.ts            # 藏在內文裡的標籤／聚會資訊、摘要
         ├── mirror.ts          # 同步看板（週刊、職缺）的 issue 轉換
-        └── fixtures.ts        # 範例資料 adapter
+        └── fixtures/
+            ├── index.ts       # 範例資料 adapter（fixtureAdapterFor(locale)）
+            ├── structure.ts   # 與語言無關的部分：號碼、看板、作者、時間、票數、回覆樹
+            ├── text.zh-TW.ts  # 中文文字
+            └── text.en.ts     # 英文文字（示範站 /en 使用）
 public/
 └── og-image.png               # 分享預覽圖（兩種語言共用，pageMetadata 引用）
 scripts/
@@ -180,7 +185,9 @@ flowchart LR
   標籤與聚會資訊存在內文結尾的 HTML 註解（`meta.ts`），因為一般會員沒有權限替 Discussions 加 label。
 - **寫入**（`github-write.ts` + `app/actions.ts`）：一律用登入會員自己的 GitHub App token，所以在 GitHub 上顯示為本人；
   寫入後用 `updateTag` 讓相關快取立即更新。
-- **範例資料 adapter**（`fixtures.ts`）：沒有設定 GitHub 時使用，時間以固定時刻計算，排序結果穩定。
+- **範例資料 adapter**（`fixtures/`）：沒有設定 GitHub 時使用，時間以固定時刻計算，排序結果穩定。
+  結構與文字分開存放，中英文描述同一個論壇（主題號碼、回覆 id 不一致時型別檢查會失敗），`/en` 顯示英文版。
+  正式站（GitHub 模式）的內容只有一種語言，所以快取不分語言，不會多打一倍 GitHub 請求。
 - **登入**：GitHub App 的使用者授權。token 只能操作安裝了 App 的論壇 repo，存在用 `SESSION_SECRET` 加密的 httpOnly cookie，
   過期前自動續期。
 

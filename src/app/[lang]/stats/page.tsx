@@ -6,7 +6,7 @@ import { dataSource, getStats } from "@/lib/forum";
 import { boardText } from "@/lib/i18n/labels";
 import { fmt, plural } from "@/lib/i18n/format";
 import { pageMetadata } from "@/lib/i18n/metadata";
-import { getI18n } from "@/lib/i18n/server";
+import { getI18n, getLocale } from "@/lib/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getI18n();
@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function StatsPage() {
-  const [stats, { locale, t }] = await Promise.all([getStats(), getI18n()]);
+  const [stats, { locale, t }] = await Promise.all([getStats(await getLocale()), getI18n()]);
   const maxDaily = Math.max(1, ...stats.daily);
   const maxBoard = Math.max(1, ...stats.repliesByBoard.map((b) => b.count));
   const kpis = [
