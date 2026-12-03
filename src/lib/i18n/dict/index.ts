@@ -8,8 +8,9 @@ export type { Dictionary } from "./types";
 export const DICTIONARIES: Record<Locale, Dictionary> = { "zh-TW": zhTW, en };
 
 /** The part of a dictionary that client components receive (strings only). */
-export type ClientDictionary = Pick<Dictionary, "common" | "lang">;
+export type ClientDictionary = Pick<Dictionary, "common" | "lang" | "nav" | "search" | "theme" | "boardNames">;
 
 export function clientDictionary(dict: Dictionary): ClientDictionary {
-  return { common: dict.common, lang: dict.lang };
+  const { common, lang, nav, search, theme, boardNames } = dict;
+  return { common, lang, nav, search, theme, boardNames };
 }

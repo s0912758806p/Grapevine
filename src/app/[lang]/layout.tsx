@@ -41,7 +41,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
       </head>
       <body>
         <a href="#main" className="skip-link">
-          跳到主要內容
+          {dict.shell.skipToContent}
         </a>
         <I18nProvider locale={locale} dict={clientDictionary(dict)}>
           <TopBar />

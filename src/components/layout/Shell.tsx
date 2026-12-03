@@ -1,7 +1,8 @@
 /**
- * App shell pieces rendered by app/layout.tsx: top bar (with the signed-in
+ * App shell pieces rendered by app/[lang]/layout.tsx: top bar (with the signed-in
  * member, streamed behind <Suspense> because it reads the session cookie),
  * data-source banner and footer. Path-aware navigation lives in Nav.tsx.
+ * Text comes from the dictionary and internal links carry the locale prefix.
  */
 import Link from "next/link";
 import { Suspense } from "react";
@@ -10,44 +11,49 @@ import { Icon, Logo } from "@/components/Icon";
 import { Avatar } from "@/components/forum/bits";
 import { siteLinks } from "@/lib/config";
 import { dataSource, forumRepoUrl } from "@/lib/forum";
+import type { Dictionary } from "@/lib/i18n/dict";
+import { localePath, type Locale } from "@/lib/i18n/locales";
+import { getDictionary, getLocale } from "@/lib/i18n/server";
+import { fmt } from "@/lib/i18n/format";
 import { getViewer } from "@/lib/session";
+import { LanguageSwitch } from "./LanguageSwitch";
 import styles from "./layout.module.css";
 import { SearchBox } from "./SearchBox";
 import { ThemeToggle } from "./ThemeToggle";
 
-function SignInLink() {
+function SignInLink({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   return (
-    <Link href="/login" className={`btn ${styles.hideMobile}`}>
+    <Link href={localePath(locale, "/login")} className={`btn ${styles.hideMobile}`}>
       <Icon name="github" />
-      登入
+      {dict.shell.signIn}
     </Link>
   );
 }
 
-async function UserMenu() {
+async function UserMenu({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   const viewer = await getViewer();
-  if (!viewer) return <SignInLink />;
+  if (!viewer) return <SignInLink locale={locale} dict={dict} />;
   return (
     <details className={styles.userMenu}>
-      <summary aria-label={`${viewer.name} 的選單`}>
+      <summary aria-label={fmt(dict.shell.userMenu, { name: viewer.name })}>
         <Avatar member={viewer} size={34} />
       </summary>
       <div className={`card ${styles.menuPanel}`}>
         <div className="muted" style={{ fontSize: 13, padding: "4px 10px 8px" }}>
-          以 <strong style={{ color: "var(--text)" }}>@{viewer.login}</strong> 登入
+          {dict.shell.signedInBefore} <strong style={{ color: "var(--text)" }}>@{viewer.login}</strong> {dict.shell.signedInAfter}
         </div>
-        <Link href={`/u/${viewer.login}`} className={styles.menuItem}>
+        <Link href={localePath(locale, `/u/${viewer.login}`)} className={styles.menuItem}>
           <Icon name="user" />
-          我的個人頁
+          {dict.shell.myProfile}
         </Link>
-        <Link href="/bookmarks" className={styles.menuItem}>
+        <Link href={localePath(locale, "/bookmarks")} className={styles.menuItem}>
           <Icon name="bookmark" />
-          我的收藏
+          {dict.shell.myBookmarks}
         </Link>
         <form action={signOut}>
           <button type="submit" className={styles.menuItem}>
             <Icon name="back" />
-            登出
+            {dict.shell.signOut}
           </button>
         </form>
       </div>
@@ -55,11 +61,13 @@ async function UserMenu() {
   );
 }
 
-export function TopBar() {
+export async function TopBar() {
+  const locale = await getLocale();
+  const dict = await getDictionary();
   return (
     <header className={styles.header}>
       <div className={`container ${styles.headerInner}`}>
-        <Link href="/" className={styles.brand} aria-label="Grapevine 首頁">
+        <Link href={localePath(locale, "/")} className={styles.brand} aria-label={dict.shell.home}>
           <Logo />
           <span>Grapevine</span>
         </Link>
@@ -67,16 +75,17 @@ export function TopBar() {
           <SearchBox />
         </div>
         <div className={styles.actions}>
-          <Link href="/search" className="icon-btn mobile-only" aria-label="搜尋">
+          <Link href={localePath(locale, "/search")} className="icon-btn mobile-only" aria-label={dict.shell.search}>
             <Icon name="search" />
           </Link>
+          <LanguageSwitch />
           <ThemeToggle />
-          <Link href="/new" className={`btn btn-primary ${styles.hideMobile}`}>
+          <Link href={localePath(locale, "/new")} className={`btn btn-primary ${styles.hideMobile}`}>
             <Icon name="plus" />
-            發表主題
+            {dict.shell.newThread}
           </Link>
-          <Suspense fallback={<SignInLink />}>
-            <UserMenu />
+          <Suspense fallback={<SignInLink locale={locale} dict={dict} />}>
+            <UserMenu locale={locale} dict={dict} />
           </Suspense>
         </div>
       </div>
@@ -84,8 +93,9 @@ export function TopBar() {
   );
 }
 
-export function DataBanner() {
+export async function DataBanner() {
   if (dataSource() !== "fixtures") return null;
+  const dict = await getDictionary();
   const { mainUrl } = siteLinks();
   return (
     <div className={styles.banner} role="note">
@@ -93,28 +103,30 @@ export function DataBanner() {
         <Icon name="info" className="ico-sm" />
         {mainUrl ? (
           <span>
-            這是示範站：顯示的是範例資料，可以隨意發文、回覆、投票試試，內容不會儲存。
-            <a href={mainUrl}>前往正式站</a>
+            {dict.shell.demoBanner}
+            <a href={mainUrl}>{dict.shell.goToMain}</a>
           </span>
         ) : (
-          <span>目前顯示的是範例資料，尚未連接 GitHub Discussions。發文、回覆和投票暫時不會儲存。</span>
+          <span>{dict.shell.sampleBanner}</span>
         )}
       </div>
     </div>
   );
 }
 
-export function Footer() {
+export async function Footer() {
+  const locale = await getLocale();
+  const dict = await getDictionary();
   const repo = forumRepoUrl();
   return (
     <footer className={styles.footer}>
       <div className={`container ${styles.footerInner}`}>
-        <span>Grapevine · 建立在 GitHub Discussions 上的開發者論壇</span>
-        <nav aria-label="頁尾連結" className="row">
-          <Link href="/c/announcements">公告與版規</Link>
-          <Link href="/stats">論壇數據</Link>
-          {repo && <a href={`${repo}/discussions`}>在 GitHub 上看討論</a>}
-          <a href="https://github.com/s0912758806p/Grapevine">原始碼</a>
+        <span>{dict.shell.footerTagline}</span>
+        <nav aria-label={dict.shell.footerLinks} className="row">
+          <Link href={localePath(locale, "/c/announcements")}>{dict.shell.rules}</Link>
+          <Link href={localePath(locale, "/stats")}>{dict.shell.stats}</Link>
+          {repo && <a href={`${repo}/discussions`}>{dict.shell.onGitHub}</a>}
+          <a href="https://github.com/s0912758806p/Grapevine">{dict.shell.source}</a>
         </nav>
       </div>
     </footer>

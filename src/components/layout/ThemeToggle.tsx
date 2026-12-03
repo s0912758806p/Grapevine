@@ -2,11 +2,12 @@
 
 /**
  * Light/dark switch. The initial theme is applied before paint by the inline
- * script in app/layout.tsx (localStorage "theme", else the OS preference);
+ * script from app/fonts.ts (rendered in app/[lang]/layout.tsx) (localStorage "theme", else the OS preference);
  * this button flips the `data-theme` attribute and persists the choice.
  */
 import { useSyncExternalStore } from "react";
 import { Icon } from "@/components/Icon";
+import { useI18n } from "@/lib/i18n/client";
 
 type Theme = "light" | "dark";
 
@@ -29,6 +30,7 @@ function subscribe(cb: () => void) {
 
 export function ThemeToggle() {
   const theme = useSyncExternalStore<Theme>(subscribe, currentTheme, () => "light");
+  const { t } = useI18n();
   const next: Theme = theme === "dark" ? "light" : "dark";
 
   function toggle() {
@@ -46,7 +48,7 @@ export function ThemeToggle() {
       className="icon-btn"
       type="button"
       onClick={toggle}
-      aria-label={next === "dark" ? "切換為深色模式" : "切換為淺色模式"}
+      aria-label={next === "dark" ? t.theme.toDark : t.theme.toLight}
       suppressHydrationWarning
     >
       <Icon name={theme === "dark" ? "sun" : "moon"} />
