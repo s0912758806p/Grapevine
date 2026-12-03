@@ -5,6 +5,8 @@ import "server-only";
  * ever exposed to the browser (no NEXT_PUBLIC_ prefix).
  */
 
+import { localePath, type Locale } from "@/lib/i18n/locales";
+
 export const SITE_URL = (process.env.SITE_URL ?? "https://grapevine-six-gr925.vercel.app").replace(/\/$/, "");
 
 /**
@@ -16,6 +18,15 @@ export const SITE_URL = (process.env.SITE_URL ?? "https://grapevine-six-gr925.ve
 export function siteLinks(): { demoUrl?: string; mainUrl?: string } {
   const clean = (v?: string) => v?.trim().replace(/\/$/, "") || undefined;
   return { demoUrl: clean(process.env.DEMO_SITE_URL), mainUrl: clean(process.env.MAIN_SITE_URL) };
+}
+
+/**
+ * A link to the same page on the other deployment (demo ↔ production), in the
+ * same language. The Chinese home page is the bare origin, as before.
+ */
+export function crossSiteUrl(origin: string, locale: Locale, path = "/"): string {
+  const target = localePath(locale, path);
+  return target === "/" ? origin : origin + target;
 }
 
 export interface ForumRepo {

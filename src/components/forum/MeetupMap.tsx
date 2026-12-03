@@ -8,6 +8,7 @@
 import "leaflet/dist/leaflet.css";
 import Link from "next/link";
 import { CircleMarker, MapContainer, Popup, TileLayer } from "react-leaflet";
+import { useI18n } from "@/lib/i18n/client";
 
 export interface MeetupPin {
   number: number;
@@ -19,6 +20,7 @@ export interface MeetupPin {
 }
 
 export default function MeetupMap({ pins }: { pins: MeetupPin[] }) {
+  const { href } = useI18n();
   return (
     <MapContainer center={[24.6, 121.0]} zoom={8} scrollWheelZoom={false} style={{ height: "100%", minHeight: 380, borderRadius: 14 }}>
       <TileLayer
@@ -30,7 +32,7 @@ export default function MeetupMap({ pins }: { pins: MeetupPin[] }) {
           <Popup>
             <strong>{p.city}</strong>
             <br />
-            <Link href={`/t/${p.number}`}>{p.title}</Link>
+            <Link href={href(`/t/${p.number}`)}>{p.title}</Link>
             <br />
             {p.when}
           </Popup>

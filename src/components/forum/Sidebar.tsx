@@ -5,18 +5,21 @@
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { getHotTags, getLeaderboard, listThreads } from "@/lib/forum";
+import { cityLabel } from "@/lib/i18n/labels";
+import { plural } from "@/lib/i18n/format";
+import { getI18n, getLocale } from "@/lib/i18n/server";
 import { levelLabel } from "@/lib/levels";
 import { Avatar } from "./bits";
 import styles from "./forum.module.css";
 
 export async function Leaderboard() {
-  const leaders = await getLeaderboard();
+  const [leaders, { locale, t, href }] = await Promise.all([getLeaderboard(await getLocale()), getI18n()]);
   if (leaders.length === 0) return null;
   return (
     <section className={`card ${styles.widget}`} aria-labelledby="leaders-h">
       <h2 id="leaders-h" className={styles.widgetTitle}>
         <Icon name="flame" className="ico" />
-        本週活躍
+        {t.sidebar.leaders}
       </h2>
       <ol className={styles.leaders}>
         {leaders.map((entry, i) => (
@@ -24,15 +27,15 @@ export async function Leaderboard() {
             <span className={styles.rank}>{i + 1}</span>
             <Avatar member={entry.member} />
             <span style={{ flex: 1, minWidth: 0 }}>
-              <Link href={`/u/${entry.member.login}`} style={{ display: "block", fontSize: 14, fontWeight: 600, color: "var(--text)" }}>
+              <Link href={href(`/u/${entry.member.login}`)} style={{ display: "block", fontSize: 14, fontWeight: 600, color: "var(--text)" }}>
                 {entry.member.name}
               </Link>
               <span className="muted" style={{ fontSize: 12 }}>
-                {levelLabel(entry.xp)}
+                {levelLabel(t, entry.xp)}
               </span>
             </span>
             <span className="text-2" style={{ fontSize: 13 }}>
-              {entry.replies} 則回覆
+              {plural(locale, entry.replies, t.common.replies)}
             </span>
           </li>
         ))}
@@ -42,16 +45,16 @@ export async function Leaderboard() {
 }
 
 export async function HotTags() {
-  const tags = await getHotTags();
+  const [tags, { t, href }] = await Promise.all([getHotTags(await getLocale()), getI18n()]);
   if (tags.length === 0) return null;
   return (
     <section className={`card ${styles.widget}`} aria-labelledby="tags-h">
       <h2 id="tags-h" className={styles.widgetTitle}>
-        熱門標籤
+        {t.sidebar.hotTags}
       </h2>
       <div className="row" style={{ gap: 8 }}>
         {tags.map((tag) => (
-          <Link key={tag} href={`/search?tag=${encodeURIComponent(tag)}`} className="tag" style={{ fontSize: 13, padding: "4px 10px" }}>
+          <Link key={tag} href={href(`/search?tag=${encodeURIComponent(tag)}`)} className="tag" style={{ fontSize: 13, padding: "4px 10px" }}>
             #{tag}
           </Link>
         ))}
@@ -61,52 +64,53 @@ export async function HotTags() {
 }
 
 export async function WeeklyCard() {
-  const [latest] = await listThreads({ board: "weekly", sort: "new", limit: 1 });
+  const [[latest], { t, href }] = await Promise.all([listThreads({ board: "weekly", sort: "new", limit: 1 }, await getLocale()), getI18n()]);
   return (
     <section className={`card ${styles.widget} stack`} style={{ gap: 8 }}>
       <span className="chip tone-amber" style={{ alignSelf: "flex-start" }}>
-        週刊共讀
+        {t.sidebar.weekly}
       </span>
-      <h2 style={{ margin: 0, fontSize: 15 }}>{latest ? latest.title : "科技愛好者週刊"}</h2>
+      <h2 style={{ margin: 0, fontSize: 15 }}>{latest ? latest.title : t.sidebar.weeklyFallback}</h2>
       <p className="text-2" style={{ margin: 0, fontSize: 13 }}>
-        每週同步阮一峰的週刊，挑一篇最有感的文章一起聊。
+        {t.sidebar.weeklyBody}
       </p>
-      <Link href={latest ? `/t/${latest.number}` : "/c/weekly"} style={{ fontSize: 14, fontWeight: 600 }}>
-        前往共讀討論
+      <Link href={href(latest ? `/t/${latest.number}` : "/c/weekly")} style={{ fontSize: 14, fontWeight: 600 }}>
+        {t.sidebar.weeklyCta}
       </Link>
     </section>
   );
 }
 
 export async function NextMeetup() {
-  const [next] = await listThreads({ board: "meetups", sort: "new", limit: 1 });
+  const [[next], { t, href }] = await Promise.all([listThreads({ board: "meetups", sort: "new", limit: 1 }, await getLocale()), getI18n()]);
   if (!next?.meetup) return null;
   return (
     <section className={`card ${styles.widget} stack`} style={{ gap: 8 }}>
       <span className="chip tone-sky" style={{ alignSelf: "flex-start" }}>
-        在地聚會
+        {t.sidebar.meetup}
       </span>
       <h2 style={{ margin: 0, fontSize: 15 }}>
-        <Link href={`/t/${next.number}`} style={{ color: "var(--text)" }}>
+        <Link href={href(`/t/${next.number}`)} style={{ color: "var(--text)" }}>
           {next.title}
         </Link>
       </h2>
       <p className="text-2 row" style={{ margin: 0, fontSize: 13, gap: 6 }}>
         <Icon name="mapPin" size={16} />
-        {next.meetup.city} · {next.meetup.when} · {next.meetup.venue}
+        {cityLabel(t, next.meetup.city)} · {next.meetup.when} · {next.meetup.venue}
       </p>
-      <Link href="/meetups" style={{ fontSize: 14, fontWeight: 600 }}>
-        查看聚會地圖
+      <Link href={href("/meetups")} style={{ fontSize: 14, fontWeight: 600 }}>
+        {t.sidebar.meetupCta}
       </Link>
     </section>
   );
 }
 
-export function BoardRules({ rules }: { rules: string[] }) {
+export async function BoardRules({ rules }: { rules: readonly string[] }) {
+  const { t } = await getI18n();
   return (
     <section className={`card ${styles.widget}`} aria-labelledby="rules-h">
       <h2 id="rules-h" className={styles.widgetTitle}>
-        看板規則
+        {t.sidebar.rules}
       </h2>
       <ol className="text-2" style={{ margin: 0, paddingLeft: 20, fontSize: 14, display: "flex", flexDirection: "column", gap: 6 }}>
         {rules.map((rule) => (

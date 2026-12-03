@@ -113,3 +113,7 @@
 .menuPanel { position: absolute; right: 0; top: calc(100% + 6px); min-width: 200px; padding: 8px; display: flex; flex-direction: column; gap: 2px; z-index: 70; }
 .menuItem { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--text); font-size: 14px; text-align: left; }
 .menuItem:hover { background: var(--surface-2); text-decoration: none; color: var(--text); }
+
+/* Language switch: a text link sized like the icon buttons beside it. */
+.langSwitch { width: auto; min-width: 44px; padding: 0 8px; font-size: 13px; font-weight: 700; color: var(--text-2); }
+.langSwitch:hover { text-decoration: none; color: var(--text); }

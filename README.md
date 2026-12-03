@@ -6,9 +6,9 @@
 建立在 **GitHub Discussions** 上的開發者論壇：技術問答、作者專欄、週刊共讀、職缺、匿名八卦牆與在地聚會。
 以 **Next.js 16（App Router）** 打造，主題頁與看板頁在伺服器端渲染，方便搜尋引擎收錄。
 
-**網站入口：<https://grapevine-six-gr925.vercel.app/>**
+**網站入口：<https://grapevine-six-gr925.vercel.app/>**（English: <https://grapevine-six-gr925.vercel.app/en>）
 
-**示範站：<https://grapevine-demo-two.vercel.app/>**（範例資料，不用登入就能發文、回覆、投票，內容不會儲存）
+**示範站：<https://grapevine-demo-two.vercel.app/>**（範例資料，不用登入就能發文、回覆、投票，內容不會儲存；English: <https://grapevine-demo-two.vercel.app/en>）
 
 ![動態牆（桌面版）](docs/screenshots/home.png)
 
@@ -23,6 +23,8 @@
 - 論壇還沒有主題時，動態牆會先顯示從週刊共讀與職缺同步過來的最新內容。
 - 示範站是另一個 Vercel 部署，沒有設定 GitHub，用範例資料展示完整的寫入流程（設定方式見 [DEPLOY.md](./DEPLOY.md)）。
 - 本機或 CI 沒有設定 GitHub 時，會改用內建的**範例資料**（頁面頂端有提示條），寫入動作只做檢查、不會儲存。
+- 介面有繁體中文與英文：中文網址不變，英文版在 `/en` 底下，頂欄的「EN／中文」切換同一頁的另一種語言。
+  正式站的文章維持作者寫的語言；示範站的範例資料有英文版。
 
 ## 畫面
 
@@ -60,6 +62,9 @@
 另外：深色模式（跟隨系統，可手動切換且不閃爍）、手機版底部分頁列、`sitemap.xml`、`robots.txt`，
 以及 v1 舊網址的永久轉址（設定在 `next.config.ts`）。
 
+**英文介面**：上表每個頁面在 `/en` 底下都有英文版（例如 `/en/t/101`、`/en/c/jobs`），頂欄可切換語言；
+兩種語言的頁面用 `hreflang` 互相標示，`sitemap.xml` 兩種都列，分享標題與說明也跟著語言。
+
 ## 快速開始
 
 需要 Node.js 20.9 以上。
@@ -89,31 +94,33 @@ npm run dev
 ```
 src/
 ├── app/                       # 路由（App Router）
-│   ├── layout.tsx             # 根版面：頂欄、範例資料提示、頁尾、手機分頁列、防閃爍的主題腳本
+│   ├── [lang]/                # 每個頁面都在語言區段下：中文網址不加前綴（重寫到 zh-TW），英文在 /en
+│   │   ├── layout.tsx         # 根版面：html lang、頂欄、範例資料提示、頁尾、手機分頁列、流量分析
+│   │   ├── error.tsx          # 頁面錯誤畫面（例如 GitHub 暫時無回應）
+│   │   ├── not-found.tsx      # 頁面內的 404（例如主題不存在）
+│   │   ├── page.tsx           # 動態牆
+│   │   ├── c/[slug]/page.tsx  # 看板（含職缺篩選、八卦牆、聚會列表）
+│   │   ├── c/[slug]/[number]/page.tsx # 同步文章（週刊、職缺）
+│   │   ├── t/[number]/page.tsx # 主題頁
+│   │   ├── u/[login]/page.tsx # 個人頁
+│   │   ├── new/page.tsx       # 發表主題
+│   │   ├── search/page.tsx    # 搜尋
+│   │   ├── bookmarks/page.tsx # 本機收藏
+│   │   ├── meetups/page.tsx   # 聚會地圖
+│   │   ├── stats/page.tsx     # 論壇數據
+│   │   ├── boards/page.tsx    # 所有看板
+│   │   └── login/page.tsx     # 登入頁
+│   ├── global-not-found.tsx   # 完全沒有對應路由的網址（雙語 404）
+│   ├── fonts.ts               # 字型與防閃爍的主題腳本（版面與全域 404 共用）
 │   ├── globals.css            # 設計系統 token（淺色／深色）與共用元件樣式
 │   ├── actions.ts             # Server Actions：發文、回覆、反應、投票、採納解答、登出（匿名發文尚未開放）
-│   ├── error.tsx              # 頁面錯誤畫面（例如 GitHub 暫時無回應）
-│   ├── not-found.tsx          # 404 頁
-│   ├── page.tsx               # 動態牆
-│   ├── c/[slug]/page.tsx      # 看板（含職缺篩選、八卦牆、聚會列表）
-│   ├── c/[slug]/[number]/page.tsx # 同步文章（週刊、職缺）
-│   ├── t/[number]/page.tsx    # 主題頁
-│   ├── u/[login]/page.tsx     # 個人頁
-│   ├── new/page.tsx           # 發表主題
-│   ├── search/page.tsx        # 搜尋
-│   ├── bookmarks/page.tsx     # 本機收藏
-│   ├── meetups/page.tsx       # 聚會地圖
-│   ├── stats/page.tsx         # 論壇數據
-│   ├── boards/page.tsx        # 所有看板
-│   ├── login/page.tsx         # 登入頁
 │   ├── api/auth/login/route.ts    # 開始 GitHub App 登入（state 防 CSRF）
 │   ├── api/auth/callback/route.ts # GitHub 回呼：換 token、建立加密 session
-│   ├── opengraph-image.png    # 分享預覽圖（twitter-image.png 是同一張）
-│   ├── sitemap.ts             # sitemap.xml
+│   ├── sitemap.ts             # sitemap.xml（每個網址中英各一筆，互列 hreflang）
 │   └── robots.ts              # robots.txt
 ├── components/
 │   ├── Icon.tsx               # 線條圖示與 Logo
-│   ├── layout/                # 頂欄、側邊看板導覽、手機分頁列、三欄版型、深色模式切換、搜尋框、流量分析
+│   ├── layout/                # 頂欄、側邊看板導覽、手機分頁列、三欄版型、深色模式切換、語言切換、搜尋框、流量分析
 │   └── forum/                 # 主題卡片、動態牆、側欄小工具、互動元件、發文表單、聚會地圖
 └── lib/
     ├── config.ts              # 伺服器端環境變數（論壇 repo、GitHub App）
@@ -123,19 +130,35 @@ src/
     ├── format.ts              # 日期與頭像格式化
     ├── bookmarks.ts           # 本機收藏
     ├── analytics.ts           # 流量分析：送出前去掉網址的查詢字串
+    ├── i18n/
+    │   ├── locales.ts         # 語言與網址規則（localePath、stripLocale）
+    │   ├── format.ts          # 字典字串的佔位與複數
+    │   ├── dict/              # 字典：zh-TW 是來源，en 的型別由它推導
+    │   ├── labels.ts          # 看板、職缺、城市等資料鍵對應到字典文字
+    │   ├── rich.ts            # 字典句子裡嵌連結（{link} 換成 React 節點）
+    │   ├── metadata.ts        # 每頁的標題、canonical、hreflang、分享預覽（pageMetadata）
+    │   ├── server.ts          # Server Components 取得語言、字典與加語言前綴的 href（next/root-params）
+    │   └── client.tsx         # Client Components 用的 I18nProvider／useI18n
     ├── github/
     │   ├── graphql.ts         # GitHub GraphQL／REST 請求
     │   ├── oauth.ts           # GitHub App 使用者授權與 token 續期
-    │   └── return-to.ts       # 登入後導回的路徑檢查（防 open redirect）
+    │   └── return-to.ts       # 登入後導回的路徑檢查（防 open redirect）與它的語言
     └── forum/
-        ├── index.ts           # 頁面唯一的資料入口（"use cache" + cacheLife）
+        ├── index.ts           # 頁面唯一的資料入口（"use cache" + cacheLife，依語言分快取）
+        ├── cache-locale.ts    # 快取的語言鍵：範例資料分語言，GitHub 共用一份
         ├── types.ts           # 論壇資料模型與 adapter 介面
         ├── query.ts           # 排序與篩選（熱門分數等）
         ├── github.ts          # GitHub Discussions adapter（讀取）
         ├── github-write.ts    # GitHub Discussions 寫入（用會員自己的 token）
         ├── meta.ts            # 藏在內文裡的標籤／聚會資訊、摘要
         ├── mirror.ts          # 同步看板（週刊、職缺）的 issue 轉換
-        └── fixtures.ts        # 範例資料 adapter
+        └── fixtures/
+            ├── index.ts       # 範例資料 adapter（fixtureAdapterFor(locale)）
+            ├── structure.ts   # 與語言無關的部分：號碼、看板、作者、時間、票數、回覆樹
+            ├── text.zh-TW.ts  # 中文文字
+            └── text.en.ts     # 英文文字（示範站 /en 使用）
+public/
+└── og-image.png               # 分享預覽圖（兩種語言共用，pageMetadata 引用）
 scripts/
 ├── check-setup.mjs            # npm run check:setup
 └── update-build-info.mjs      # 每日部署更新 public/build-info.json
@@ -167,7 +190,9 @@ flowchart LR
   標籤與聚會資訊存在內文結尾的 HTML 註解（`meta.ts`），因為一般會員沒有權限替 Discussions 加 label。
 - **寫入**（`github-write.ts` + `app/actions.ts`）：一律用登入會員自己的 GitHub App token，所以在 GitHub 上顯示為本人；
   寫入後用 `updateTag` 讓相關快取立即更新。
-- **範例資料 adapter**（`fixtures.ts`）：沒有設定 GitHub 時使用，時間以固定時刻計算，排序結果穩定。
+- **範例資料 adapter**（`fixtures/`）：沒有設定 GitHub 時使用，時間以固定時刻計算，排序結果穩定。
+  結構與文字分開存放，中英文描述同一個論壇（主題號碼、回覆 id 不一致時型別檢查會失敗），`/en` 顯示英文版。
+  正式站（GitHub 模式）的內容只有一種語言，所以快取不分語言，不會多打一倍 GitHub 請求。
 - **登入**：GitHub App 的使用者授權。token 只能操作安裝了 App 的論壇 repo，存在用 `SESSION_SECRET` 加密的 httpOnly cookie，
   過期前自動續期。
 
@@ -181,9 +206,10 @@ flowchart LR
 | **標籤存在內文的 HTML 註解** | 一般會員沒有權限替 Discussion 加 label | 寫入時要清掉使用者自己寫的註解，避免偽造 |
 | **先不加資料庫** | 目前功能都不需要 | 匿名發文、跨裝置收藏、站內通知要等加了資料庫或 bot 帳號才能做 |
 | **示範站用同一份程式、換成範例資料 adapter** | 不想授權的訪客也能試完整的寫入流程；不用維護第二套程式 | 範例資料要跟著功能更新 |
+| **英文介面用 `/en` 子路徑，中文網址不加前綴** | 中文網址與既有連結、搜尋收錄完全不變；英文頁面可被收錄，不靠 cookie 或瀏覽器語言判斷 | 每個頁面在 build 時產生兩份；正式站的文章不翻譯，英文頁的內容仍是原文 |
 | **CSP 用靜態設定，不用 nonce** | nonce 會讓每個頁面都變成動態渲染，失去預先渲染 | `script-src` 必須允許 inline script |
 
-**接下來想做的**：用 bot 帳號代發的匿名八卦、在網站上編輯／刪除自己的文章、站內通知、英文介面。
+**接下來想做的**：用 bot 帳號代發的匿名八卦、在網站上編輯／刪除自己的文章、站內通知。
 
 ## 安全
 

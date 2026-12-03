@@ -31,7 +31,8 @@ import type {
 } from "./types";
 
 export const FEATURED_UPVOTES = 5;
-const ANON: Member = { login: "anonymous", name: "匿名葡萄" };
+// Rumor authors are hidden; the UI shows `dict.common.anonymous` for them.
+const ANON: Member = { login: "anonymous", name: "" };
 const DAY = 86_400_000;
 
 // ── GraphQL shapes ────────────────────────────────────────

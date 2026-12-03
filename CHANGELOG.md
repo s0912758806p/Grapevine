@@ -5,6 +5,10 @@
 
 ## [Unreleased]
 
+- 英文介面：每個頁面在 `/en` 底下都有英文版，中文網址不變；頂欄的「EN／中文」切換同一頁的另一種語言。
+  兩種語言的頁面互相標示 `hreflang`，`sitemap.xml` 兩種都列，頁面標題與分享資訊跟著語言。
+  示範站的範例資料也有英文版。正式站的文章維持作者寫的語言。
+- 分享預覽圖改成靜態檔 `public/og-image.png`，兩種語言共用，替代文字依語言輸出。
 - 流量分析：Vercel Web Analytics，不用 cookie，送出前去掉網址的查詢字串。
 - 修正手機版頂欄的搜尋圖示偏在左上角，沒有和深色模式按鈕對齊。
 - 這個 repo 的門面：OG 分享圖、`SECURITY.md`、這份 CHANGELOG、英文版 README、PR 的 CI 檢查與 Playwright 冒煙測試。

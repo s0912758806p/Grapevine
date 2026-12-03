@@ -9,7 +9,7 @@ import { defineConfig, devices } from "@playwright/test";
  * - Locally: `npm run test:e2e` builds, then starts; it uses the installed
  *   Google Chrome so no browser download is needed.
  */
-const PORT = 3300;
+const PORT = Number(process.env.E2E_PORT ?? 3300);
 const isCI = !!process.env.CI;
 
 export default defineConfig({

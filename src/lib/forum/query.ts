@@ -4,16 +4,12 @@
  */
 import type { ReactionCount, SortKey, Thread, ThreadQuery } from "./types";
 
-export const SORTS: { key: SortKey; label: string }[] = [
-  { key: "hot", label: "熱門" },
-  { key: "new", label: "最新" },
-  { key: "top", label: "精華" },
-  { key: "open", label: "未回覆" },
-];
+/** Sort order of the feed tabs; labels come from `dict.feed.sort`. */
+export const SORTS: SortKey[] = ["hot", "new", "top", "open"];
 
 export function parseSort(value: string | string[] | undefined): SortKey {
   const v = Array.isArray(value) ? value[0] : value;
-  return SORTS.some((s) => s.key === v) ? (v as SortKey) : "hot";
+  return SORTS.includes(v as SortKey) ? (v as SortKey) : "hot";
 }
 
 export function upCount(reactions: ReactionCount[]): number {

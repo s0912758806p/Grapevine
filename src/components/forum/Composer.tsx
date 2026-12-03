@@ -14,6 +14,9 @@ import remarkGfm from "remark-gfm";
 import { createThread, type ActionState } from "@/app/actions";
 import { Icon } from "@/components/Icon";
 import type { Board } from "@/lib/boards";
+import { useI18n } from "@/lib/i18n/client";
+import type { MessageCode } from "@/lib/i18n/dict";
+import { fmt } from "@/lib/i18n/format";
 import { FormStatus } from "./Interactive";
 import styles from "./composer.module.css";
 
@@ -37,17 +40,21 @@ function readDraft(): Draft | null {
 
 const noopSubscribe = () => () => {};
 
-export interface ComposerBoard extends Pick<Board, "slug" | "name" | "hint" | "kind"> {
+export interface ComposerBoard extends Pick<Board, "slug" | "kind"> {
+  name: string;
+  hint: string;
   /** Why this board can't take new threads right now, if it can't. */
   disabledReason?: string;
 }
 
-export function Composer({ boards, initialBoard, cities }: { boards: ComposerBoard[]; initialBoard: string; cities: string[] }) {
+export function Composer({ boards, initialBoard, cities }: { boards: ComposerBoard[]; initialBoard: string; cities: { value: string; label: string }[] }) {
   const [draft, setDraft] = useState<Draft>({ board: initialBoard, title: "", body: "", tags: "" });
   const [restored, setRestored] = useState(false);
   // The saved draft is only readable in the browser, so offer it after hydration instead of rendering it on the server.
   const hasSavedDraft = useSyncExternalStore(noopSubscribe, () => readDraft() !== null, () => false);
   const [tab, setTab] = useState<"write" | "preview">("write");
+  const { locale, t } = useI18n();
+  const c = t.composer;
   // Clear the saved draft as the post goes out; put it back if the post fails.
   const [state, action, pending] = useActionState(async (prev: ActionState | null, formData: FormData) => {
     try {
@@ -67,6 +74,7 @@ export function Composer({ boards, initialBoard, cities }: { boards: ComposerBoa
   }, null);
   const current = boards.find((b) => b.slug === draft.board);
   const err = state?.fieldErrors ?? {};
+  const msg = (code?: MessageCode) => (code ? fmt(t.actions[code], state?.params) : undefined);
 
   function update(patch: Partial<Draft>) {
     setDraft((d) => {
@@ -82,10 +90,11 @@ export function Composer({ boards, initialBoard, cities }: { boards: ComposerBoa
 
   return (
     <form action={action} className="stack" style={{ gap: 22 }}>
+      <input type="hidden" name="lang" value={locale} />
       {hasSavedDraft && !restored && !draft.title && !draft.body && (
         <div className="notice tone-grape">
           <Icon name="info" />
-          <span style={{ flex: 1 }}>這台裝置上有一份還沒發佈的草稿。</span>
+          <span style={{ flex: 1 }}>{c.draftFound}</span>
           <button
             type="button"
             className="btn btn-quiet"
@@ -95,12 +104,12 @@ export function Composer({ boards, initialBoard, cities }: { boards: ComposerBoa
               setRestored(true);
             }}
           >
-            載入草稿
+            {c.loadDraft}
           </button>
         </div>
       )}
       <fieldset className={styles.fieldset}>
-        <legend className="label">選擇看板</legend>
+        <legend className="label">{c.pickBoard}</legend>
         <div className={styles.boardGrid}>
           {boards.map((b) => (
             <label key={b.slug} className={styles.boardOpt} data-disabled={b.disabledReason ? true : undefined} title={b.disabledReason}>
@@ -120,12 +129,12 @@ export function Composer({ boards, initialBoard, cities }: { boards: ComposerBoa
             </label>
           ))}
         </div>
-        {err.board && <p className={styles.error}>{err.board}</p>}
+        {err.board && <p className={styles.error}>{msg(err.board)}</p>}
       </fieldset>
 
       <div>
         <label className="label" htmlFor="t-title">
-          標題
+          {c.title}
         </label>
         <input
           id="t-title"
@@ -138,26 +147,26 @@ export function Composer({ boards, initialBoard, cities }: { boards: ComposerBoa
           aria-describedby="t-title-hint"
         />
         <p id="t-title-hint" className="hint">
-          {err.title ?? "好標題讓人一眼看懂問題。"}
+          {msg(err.title) ?? c.titleHint}
         </p>
       </div>
 
       <div className="card card-flat" style={{ overflow: "hidden" }}>
         <div className={styles.toolbar}>
-          <div role="tablist" aria-label="編輯模式" style={{ display: "flex" }}>
+          <div role="tablist" aria-label={c.mode} style={{ display: "flex" }}>
             <button type="button" role="tab" className="tab" aria-selected={tab === "write"} onClick={() => setTab("write")}>
-              撰寫
+              {c.write}
             </button>
             <button type="button" role="tab" className="tab" aria-selected={tab === "preview"} onClick={() => setTab("preview")}>
-              預覽
+              {c.preview}
             </button>
           </div>
           <span className="muted" style={{ marginLeft: "auto", fontSize: 13 }}>
-            支援 Markdown
+            {c.markdown}
           </span>
         </div>
         <label htmlFor="t-body" className="sr-only">
-          內文
+          {c.body}
         </label>
         <textarea
           id="t-body"
@@ -168,7 +177,7 @@ export function Composer({ boards, initialBoard, cities }: { boards: ComposerBoa
           className={styles.editor}
           hidden={tab !== "write"}
           aria-invalid={!!err.body}
-          placeholder={"說明你想討論的事。\n\n程式碼請用 ``` 包起來。"}
+          placeholder={c.bodyPlaceholder}
         />
         {tab === "preview" && (
           <div className="prose" style={{ padding: "16px 18px", minHeight: 280 }}>
@@ -177,57 +186,59 @@ export function Composer({ boards, initialBoard, cities }: { boards: ComposerBoa
                 {draft.body}
               </ReactMarkdown>
             ) : (
-              <p className="muted">還沒有內容可以預覽。</p>
+              <p className="muted">{c.nothingToPreview}</p>
             )}
           </div>
         )}
       </div>
-      {err.body && <p className={styles.error}>{err.body}</p>}
+      {err.body && <p className={styles.error}>{msg(err.body)}</p>}
 
       <div>
         <label className="label" htmlFor="t-tags">
-          標籤（最多 5 個，用空白或逗號分隔）
+          {c.tags}
         </label>
         <input id="t-tags" name="tags" className="field" value={draft.tags} onChange={(e) => update({ tags: e.target.value })} placeholder="react, suspense" />
-        {err.tags && <p className={styles.error}>{err.tags}</p>}
+        {err.tags && <p className={styles.error}>{msg(err.tags)}</p>}
       </div>
 
       {current?.kind === "meetup" && (
         <div className="card card-flat card-pad stack" style={{ gap: 12 }}>
           <div className="grid-2">
             <label className="text-2" style={{ fontSize: 13 }}>
-              城市（顯示在聚會地圖上）
+              {c.city}
               <select name="city" className="field" defaultValue="" style={{ marginTop: 4 }} aria-invalid={!!err.city}>
                 <option value="" disabled>
-                  選擇城市
+                  {c.pickCity}
                 </option>
                 {cities.map((c) => (
-                  <option key={c}>{c}</option>
+                  <option key={c.value} value={c.value}>
+                    {c.label}
+                  </option>
                 ))}
               </select>
             </label>
             <label className="text-2" style={{ fontSize: 13 }}>
-              時間
-              <input name="when" className="field" placeholder="例如 12/6（六）14:00" maxLength={100} style={{ marginTop: 4 }} aria-invalid={!!err.when} />
+              {c.when}
+              <input name="when" className="field" placeholder={c.whenPlaceholder} maxLength={100} style={{ marginTop: 4 }} aria-invalid={!!err.when} />
             </label>
           </div>
           <label className="text-2" style={{ fontSize: 13 }}>
-            地點
-            <input name="venue" className="field" placeholder="場地名稱或「線上」" maxLength={100} style={{ marginTop: 4 }} aria-invalid={!!err.venue} />
+            {c.venue}
+            <input name="venue" className="field" placeholder={c.venuePlaceholder} maxLength={100} style={{ marginTop: 4 }} aria-invalid={!!err.venue} />
           </label>
-          {err.city && <p className={styles.error}>{err.city}</p>}
-          {err.when && <p className={styles.error}>{err.when}</p>}
-          {err.venue && <p className={styles.error}>{err.venue}</p>}
+          {err.city && <p className={styles.error}>{msg(err.city)}</p>}
+          {err.when && <p className={styles.error}>{msg(err.when)}</p>}
+          {err.venue && <p className={styles.error}>{msg(err.venue)}</p>}
         </div>
       )}
 
       <FormStatus state={state} />
       <div className="row" style={{ justifyContent: "flex-end" }}>
         <span className="muted" style={{ fontSize: 13, marginRight: "auto" }}>
-          草稿會自動存在這台裝置。
+          {c.draftNote}
         </span>
         <button type="submit" className="btn btn-primary" disabled={pending}>
-          {pending ? "發佈中…" : "發佈主題"}
+          {pending ? c.publishing : c.publish}
         </button>
       </div>
     </form>

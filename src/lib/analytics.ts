@@ -4,7 +4,8 @@
  * event leaves the browser, so search terms (`/search?q=…`) and filters are
  * never recorded — only the path.
  *
- * The <Analytics /> component is rendered only on Vercel (see app/layout.tsx):
+ * The <Analytics /> component is rendered only on Vercel (see
+ * components/layout/SiteAnalytics.tsx, used by app/[lang]/layout.tsx):
  * its script is served from /_vercel/insights/*, which doesn't exist locally or
  * in CI.
  */

@@ -5,23 +5,27 @@
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { listThreads } from "@/lib/forum";
+import { getI18n, getLocale } from "@/lib/i18n/server";
 import { SORTS } from "@/lib/forum/query";
+import { fmt } from "@/lib/i18n/format";
 import type { SortKey } from "@/lib/forum/types";
 import { EmptyState, ThreadCard } from "./ThreadCard";
 import styles from "./forum.module.css";
 
-export function SortTabs({ basePath, current, extra = "" }: { basePath: string; current: SortKey; extra?: string }) {
+export async function SortTabs({ basePath, current, extra = "" }: { basePath: string; current: SortKey; extra?: string }) {
+  const { t, href } = await getI18n();
+  const base = href(basePath);
   return (
-    <nav aria-label="排序方式" className="seg-group">
+    <nav aria-label={t.feed.sortLabel} className="seg-group">
       {SORTS.map((s) => (
         <Link
-          key={s.key}
-          href={s.key === "hot" ? `${basePath}${extra ? `?${extra}` : ""}` : `${basePath}?sort=${s.key}${extra ? `&${extra}` : ""}`}
+          key={s}
+          href={s === "hot" ? `${base}${extra ? `?${extra}` : ""}` : `${base}?sort=${s}${extra ? `&${extra}` : ""}`}
           className="seg"
-          aria-current={s.key === current ? "page" : undefined}
+          aria-current={s === current ? "page" : undefined}
           scroll={false}
         >
-          {s.label}
+          {t.feed.sort[s]}
         </Link>
       ))}
     </nav>
@@ -29,13 +33,14 @@ export function SortTabs({ basePath, current, extra = "" }: { basePath: string; 
 }
 
 export async function ThreadList({ board, sort, showBoard = true }: { board?: string; sort: SortKey; showBoard?: boolean }) {
-  const threads = (await listThreads({ board, sort })).filter((t) => !t.pinned);
+  const [all, { t }] = await Promise.all([listThreads({ board, sort }, await getLocale()), getI18n()]);
+  const threads = all.filter((th) => !th.pinned);
   if (threads.length === 0) {
     if (!board) return <SyncedFallback />;
     return (
       <EmptyState
-        title="目前沒有符合的主題"
-        body={sort === "open" ? "每個問題都有人回覆了。" : "換個排序方式看看，或成為第一個發文的人。"}
+        title={t.feed.emptyTitle}
+        body={sort === "open" ? t.feed.emptyOpen : t.feed.emptyOther}
       />
     );
   }
@@ -56,29 +61,31 @@ const FALLBACK_PER_BOARD = 4;
  * labelled as synced), so a first-time visitor still sees how the feed works.
  */
 async function SyncedFallback() {
-  const [weekly, jobs] = await Promise.all([listThreads({ board: "weekly", sort: "new" }), listThreads({ board: "jobs", sort: "new" })]);
+  const [weekly, jobs] = await Promise.all([listThreads({ board: "weekly", sort: "new" }, await getLocale()), listThreads({ board: "jobs", sort: "new" }, await getLocale())]);
   const synced = [...weekly.slice(0, FALLBACK_PER_BOARD), ...jobs.slice(0, FALLBACK_PER_BOARD)];
+  const { t } = await getI18n();
   return (
     <>
-      <EmptyState title="論壇剛開張，還沒有人發文" body="先看看從週刊共讀與職缺同步過來的最新內容，或成為第一個發文的人。" />
-      {synced.map((t) => (
-        <ThreadCard key={`${t.board}-${t.number}`} thread={t} showBoard />
+      <EmptyState title={t.feed.syncedTitle} body={t.feed.syncedBody} />
+      {synced.map((th) => (
+        <ThreadCard key={`${th.board}-${th.number}`} thread={th} showBoard />
       ))}
     </>
   );
 }
 
 export async function PinnedThreads({ board = "announcements" }: { board?: string }) {
-  const pinned = (await listThreads({ board, sort: "new" })).filter((t) => t.pinned);
+  const [all, { t, href }] = await Promise.all([listThreads({ board, sort: "new" }, await getLocale()), getI18n()]);
+  const pinned = all.filter((th) => th.pinned);
   return (
     <>
-      {pinned.map((t) => (
-        <article key={t.number} className={`card ${styles.pinned}`}>
+      {pinned.map((th) => (
+        <article key={th.number} className={`card ${styles.pinned}`}>
           <Icon name="pin" />
           <div style={{ flex: 1, minWidth: 0 }}>
-            <Link href={`/t/${t.number}`}>置頂｜{t.title}</Link>
+            <Link href={href(`/t/${th.number}`)}>{fmt(t.feed.pinned, { title: th.title })}</Link>
             <p className="text-2" style={{ margin: "2px 0 0", fontSize: 13 }}>
-              {t.excerpt}
+              {th.excerpt}
             </p>
           </div>
         </article>
@@ -87,9 +94,10 @@ export async function PinnedThreads({ board = "announcements" }: { board?: strin
   );
 }
 
-export function FeedSkeleton() {
+export async function FeedSkeleton() {
+  const { t } = await getI18n();
   return (
-    <div className="stack" aria-busy="true" aria-label="載入中">
+    <div className="stack" aria-busy="true" aria-label={t.common.loading}>
       {[0, 1, 2].map((i) => (
         <div key={i} className={`card ${styles.threadCard}`}>
           <div style={{ width: "30%", height: 20, borderRadius: 6, background: "var(--surface-2)" }} />

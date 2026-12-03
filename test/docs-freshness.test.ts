@@ -45,7 +45,7 @@ describe("README freshness", () => {
   it("documents only routes that exist", () => {
     const routes = routePaths();
     expect(routes.length, "could not parse the 功能 table").toBeGreaterThan(5);
-    const missing = routes.filter((r) => !existsSync(join(root, "src/app", r === "/" ? "" : r, "page.tsx")));
+    const missing = routes.filter((r) => !existsSync(join(root, "src/app/[lang]", r === "/" ? "" : r, "page.tsx")));
     expect(missing).toEqual([]);
   });
 });

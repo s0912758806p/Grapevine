@@ -1,14 +1,16 @@
 "use client";
 
 /**
- * Header search field. Submits a plain GET form to /search (works without JS);
+ * Header search field. Submits a plain GET form to /search or /en/search (works without JS);
  * ⌘K / Ctrl+K focuses it from anywhere.
  */
 import { useEffect, useRef } from "react";
 import { Icon } from "@/components/Icon";
+import { useI18n } from "@/lib/i18n/client";
 
 export function SearchBox() {
   const ref = useRef<HTMLInputElement>(null);
+  const { t, href } = useI18n();
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -22,12 +24,12 @@ export function SearchBox() {
   }, []);
 
   return (
-    <form action="/search" role="search" className="searchbox">
+    <form action={href("/search")} role="search" className="searchbox">
       <Icon name="search" />
       <label htmlFor="site-search" className="sr-only">
-        搜尋論壇
+        {t.search.label}
       </label>
-      <input ref={ref} id="site-search" name="q" type="search" placeholder="搜尋主題、標籤或成員" autoComplete="off" />
+      <input ref={ref} id="site-search" name="q" type="search" placeholder={t.search.placeholder} autoComplete="off" />
       <kbd aria-hidden="true">⌘K</kbd>
     </form>
   );

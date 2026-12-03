@@ -1,9 +1,19 @@
 /**
- * Formatting helpers. All output is zh-TW in the Asia/Taipei time zone so the
+ * Formatting helpers. Times are shown in the Asia/Taipei time zone so the
  * server render and the browser agree (no hydration mismatch).
+ *
+ * Relative times use one Intl.RelativeTimeFormat per locale. "Just now" lives
+ * in the small JUST_NOW table here rather than in the dictionaries: it is the
+ * only word this module needs, and keeping it here lets RelativeTime stay a
+ * pure formatter without threading a dictionary through every call.
  */
+import type { Locale } from "./i18n/locales";
 
-const relative = new Intl.RelativeTimeFormat("zh-TW", { numeric: "auto" });
+const RELATIVE: Record<Locale, Intl.RelativeTimeFormat> = {
+  "zh-TW": new Intl.RelativeTimeFormat("zh-TW", { numeric: "auto" }),
+  en: new Intl.RelativeTimeFormat("en", { numeric: "auto" }),
+};
+const JUST_NOW: Record<Locale, string> = { "zh-TW": "剛剛", en: "just now" };
 const TAIPEI_OFFSET_MS = 8 * 3_600_000; // Taiwan has no DST.
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -17,10 +27,11 @@ export function formatAbsolute(iso: string): string {
   return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
 }
 
-export function formatRelative(iso: string, now: number): string {
+export function formatRelative(iso: string, now: number, locale: Locale): string {
+  const relative = RELATIVE[locale];
   const diffSec = Math.round((Date.parse(iso) - now) / 1000);
   const abs = Math.abs(diffSec);
-  if (abs < 60) return "剛剛";
+  if (abs < 60) return JUST_NOW[locale];
   if (abs < 3600) return relative.format(Math.round(diffSec / 60), "minute");
   if (abs < 86400) return relative.format(Math.round(diffSec / 3600), "hour");
   if (abs < 86400 * 30) return relative.format(Math.round(diffSec / 86400), "day");

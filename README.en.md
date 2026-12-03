@@ -5,10 +5,11 @@
 
 A developer forum built on **GitHub Discussions**: tech Q&A, long-form columns, a weekly-newsletter reading group,
 job posts, an anonymous rumor wall and local meetups. Built with **Next.js 16 (App Router, Cache Components)**;
-thread and board pages are server-rendered so search engines can index them. The UI is in Traditional Chinese.
+thread and board pages are server-rendered so search engines can index them. The UI is in Traditional Chinese and English: Chinese URLs have no prefix,
+English pages live under `/en`, and the EN / 中文 link in the header switches the current page.
 
-- **Live site:** <https://grapevine-six-gr925.vercel.app/>, signing in with GitHub posts to real Discussions.
-- **Demo site:** <https://grapevine-demo-two.vercel.app/>, sample data with no sign-in needed. You can post, reply and vote; nothing is saved.
+- **Live site:** <https://grapevine-six-gr925.vercel.app/en>, signing in with GitHub posts to real Discussions. Posts stay in the language they were written in.
+- **Demo site:** <https://grapevine-demo-two.vercel.app/en>, sample data (translated into English) with no sign-in needed. You can post, reply and vote; nothing is saved.
 
 ![Demo walkthrough: browse, reply, write a post with Markdown preview, vote on a rumor](docs/screenshots/demo-walkthrough.gif)
 
@@ -34,6 +35,8 @@ thread and board pages are server-rendered so search engines can index them. The
 | Others | `/bookmarks` `/meetups` `/stats` `/boards` `/login` | Local bookmarks, meetup map (Leaflet), forum stats, board index, GitHub sign-in |
 
 The site also has dark mode with no flash on load, a mobile tab bar, `sitemap.xml` and `robots.txt`, and permanent redirects from v1 URLs.
+Every page above also exists under `/en` (for example `/en/t/101`); the two versions point at each other with
+`hreflang`, and the sitemap lists both.
 
 ## Architecture
 
@@ -50,7 +53,8 @@ flowchart LR
 
 - **Reads** go through `src/lib/forum/index.ts` only. Every function there is a `"use cache"` function with
   `cacheLife`, backed by a `ForumAdapter`: either GitHub Discussions (`github.ts`) or built-in sample data
-  (`fixtures.ts`).
+  (`fixtures/`). The sample data comes in both languages (same threads, separate text tables), so `/en`
+  on the demo site is fully English; GitHub content is cached once for both languages.
 - **Writes** are Server Actions (`src/app/actions.ts`) that use the signed-in member's own GitHub App token,
   so posts appear under the member's name on GitHub. After a write, `updateTag` refreshes the affected caches.
 - **Sign-in** uses the GitHub App user-to-server flow. Tokens are stored in a JWE-encrypted, httpOnly cookie
@@ -66,10 +70,11 @@ flowchart LR
 | **Tags live in an HTML comment in the body** | Regular members can't add labels to Discussions | Comments that users type must be stripped on write to prevent spoofing |
 | **No database (yet)** | Nothing shipped needs one | Anonymous posting, cross-device bookmarks and notifications wait for a DB or a bot account |
 | **The demo is the same code with the sample-data adapter** | Visitors can try the whole write flow without authorizing anything, and there's one codebase | Sample data has to keep up with new features |
+| **English under an `/en` sub-path, Chinese unprefixed** | Chinese URLs, existing links and search listings stay exactly as they were; English pages are indexable without cookies or browser-language guessing | Every page is prerendered twice; live posts are not translated, so English pages show them as written |
 | **Static CSP instead of nonces** | Nonces force every page to render dynamically and lose prerendering | `script-src` has to allow inline scripts |
 
 **Next up:** anonymous rumor posts through a bot account, editing and deleting your own posts on the site,
-notifications, and an English UI.
+and notifications.
 
 ## Security
 
