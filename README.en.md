@@ -114,6 +114,22 @@ which is in Chinese.
 | `npm run test:e2e` | Playwright smoke tests against a production build with sample data |
 | `npm run check:setup` | Checks env vars, the GitHub connection and Discussions categories without printing secrets |
 
+## Lighthouse (snapshot, 2026-12-03)
+
+Measured on the live site with Lighthouse 13.6.0, signed out; mobile uses Lighthouse's simulated mid-range phone and network.
+
+| Page | Performance | Accessibility | Best practices | SEO |
+|---|---|---|---|---|
+| `/` mobile | 79 | 100 | 100 | 100 |
+| `/` desktop | 99 | 100 | 100 | 100 |
+| `/c/weekly` mobile | 86 | 100 | 100 | 100 |
+| `/c/weekly` desktop | 98 | 100 | 100 | 100 |
+| `/en` mobile | 79 | 100 | 100 | 100 |
+| `/en` desktop | 99 | 100 | 100 | 100 |
+
+Mobile performance loses most of its points to layout shift (CLS about 0.38–0.41): the feed streams in and pushes
+the sidebar below it down. The live forum has no threads yet, so no thread page was measured.
+
 ## Tech
 
 Next.js 16 (App Router, Cache Components, Partial Prefetching) · React 19 · TypeScript · CSS Modules ·
