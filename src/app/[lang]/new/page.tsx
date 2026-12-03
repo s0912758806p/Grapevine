@@ -11,7 +11,7 @@ import { getViewer } from "@/lib/session";
 
 export const metadata: Metadata = { title: "發表主題", robots: { index: false } };
 
-async function ComposerForViewer({ searchParams }: { searchParams: PageProps<"/new">["searchParams"] }) {
+async function ComposerForViewer({ searchParams }: { searchParams: PageProps<"/[lang]/new">["searchParams"] }) {
   const [sp, status, viewer] = await Promise.all([searchParams, getBoardStatus(), getViewer()]);
   const requested = typeof sp.board === "string" ? sp.board : "";
 
@@ -37,7 +37,7 @@ async function ComposerForViewer({ searchParams }: { searchParams: PageProps<"/n
   return <Composer key={initial} initialBoard={initial} boards={boards} cities={Object.keys(MEETUP_CITIES)} />;
 }
 
-export default function NewThreadPage(props: PageProps<"/new">) {
+export default function NewThreadPage(props: PageProps<"/[lang]/new">) {
   return (
     <Columns
       nav={false}

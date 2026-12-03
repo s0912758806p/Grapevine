@@ -29,14 +29,14 @@ export async function generateStaticParams() {
   return [{ number: "1" }];
 }
 
-async function load(params: PageProps<"/t/[number]">["params"]) {
+async function load(params: PageProps<"/[lang]/t/[number]">["params"]) {
   const { number } = await params;
   const n = Number(number);
   if (!Number.isInteger(n) || n <= 0) return null;
   return getThread(n);
 }
 
-export async function generateMetadata(props: PageProps<"/t/[number]">): Promise<Metadata> {
+export async function generateMetadata(props: PageProps<"/[lang]/t/[number]">): Promise<Metadata> {
   const thread = await load(props.params);
   if (!thread) return {};
   return {
@@ -126,7 +126,7 @@ function JsonLd({ thread }: { thread: ThreadDetail }) {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: json }} />;
 }
 
-async function ThreadView({ params }: { params: PageProps<"/t/[number]">["params"] }) {
+async function ThreadView({ params }: { params: PageProps<"/[lang]/t/[number]">["params"] }) {
   const thread = await load(params);
   if (!thread) notFound();
   const board = getBoard(thread.board);
@@ -320,7 +320,7 @@ async function ThreadView({ params }: { params: PageProps<"/t/[number]">["params
   );
 }
 
-export default function ThreadPage(props: PageProps<"/t/[number]">) {
+export default function ThreadPage(props: PageProps<"/[lang]/t/[number]">) {
   return (
     <Suspense fallback={<div className="container-narrow page"><FeedSkeleton /></div>}>
       <ThreadView params={props.params} />

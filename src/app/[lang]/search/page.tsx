@@ -7,7 +7,7 @@ import { listThreads } from "@/lib/forum";
 
 export const metadata: Metadata = { title: "搜尋", robots: { index: false } };
 
-async function Results({ searchParams }: { searchParams: PageProps<"/search">["searchParams"] }) {
+async function Results({ searchParams }: { searchParams: PageProps<"/[lang]/search">["searchParams"] }) {
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q.trim() : "";
   const tag = typeof sp.tag === "string" ? sp.tag.trim() : "";
@@ -30,7 +30,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/search">["s
   );
 }
 
-async function SearchForm({ searchParams }: { searchParams: PageProps<"/search">["searchParams"] }) {
+async function SearchForm({ searchParams }: { searchParams: PageProps<"/[lang]/search">["searchParams"] }) {
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q : "";
   return (
@@ -46,7 +46,7 @@ async function SearchForm({ searchParams }: { searchParams: PageProps<"/search">
   );
 }
 
-export default function SearchPage(props: PageProps<"/search">) {
+export default function SearchPage(props: PageProps<"/[lang]/search">) {
   return (
     <Columns>
       <h1 className="page-title">搜尋</h1>

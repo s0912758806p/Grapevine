@@ -22,7 +22,7 @@ const ERRORS: Record<string, string> = {
  * Sign-in page. Starts the GitHub App flow (/api/auth/login), shows errors from
  * the callback, and lets a signed-in member see who they are or sign out.
  */
-async function LoginPanel({ searchParams }: { searchParams: PageProps<"/login">["searchParams"] }) {
+async function LoginPanel({ searchParams }: { searchParams: PageProps<"/[lang]/login">["searchParams"] }) {
   const [sp, viewer] = await Promise.all([searchParams, getViewer()]);
   const error = typeof sp.error === "string" ? ERRORS[sp.error] : undefined;
   const returnTo = safeReturnTo(typeof sp.returnTo === "string" ? sp.returnTo : undefined);
@@ -107,7 +107,7 @@ async function LoginPanel({ searchParams }: { searchParams: PageProps<"/login">[
   );
 }
 
-export default function LoginPage(props: PageProps<"/login">) {
+export default function LoginPage(props: PageProps<"/[lang]/login">) {
   return (
     <Columns nav={false}>
       <section className="card card-pad stack" style={{ maxWidth: 520, gap: 14, padding: 28 }}>

@@ -22,7 +22,7 @@ export async function generateStaticParams() {
   return [{ login: "grapevine" }];
 }
 
-export async function generateMetadata(props: PageProps<"/u/[login]">): Promise<Metadata> {
+export async function generateMetadata(props: PageProps<"/[lang]/u/[login]">): Promise<Metadata> {
   const { login } = await props.params;
   const profile = await getProfile(login);
   if (!profile) return {};
@@ -32,7 +32,7 @@ export async function generateMetadata(props: PageProps<"/u/[login]">): Promise<
 const HEAT = ["var(--hm0)", "var(--hm1)", "var(--hm2)", "var(--hm3)", "var(--hm4)"];
 const heatLevel = (n: number) => (n === 0 ? 0 : n <= 1 ? 1 : n <= 3 ? 2 : n <= 6 ? 3 : 4);
 
-async function ProfileView({ params }: { params: PageProps<"/u/[login]">["params"] }) {
+async function ProfileView({ params }: { params: PageProps<"/[lang]/u/[login]">["params"] }) {
   const { login } = await params;
   const profile = await getProfile(decodeURIComponent(login));
   if (!profile) notFound();
@@ -148,7 +148,7 @@ async function ProfileView({ params }: { params: PageProps<"/u/[login]">["params
   );
 }
 
-export default function ProfilePage(props: PageProps<"/u/[login]">) {
+export default function ProfilePage(props: PageProps<"/[lang]/u/[login]">) {
   return (
     <Suspense fallback={<div className="container-narrow page"><FeedSkeleton /></div>}>
       <ProfileView params={props.params} />

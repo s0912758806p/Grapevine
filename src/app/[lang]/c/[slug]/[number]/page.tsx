@@ -31,20 +31,20 @@ export async function generateStaticParams() {
   return params.length > 0 ? params : [{ slug: "weekly", number: "1" }];
 }
 
-async function load(params: PageProps<"/c/[slug]/[number]">["params"]) {
+async function load(params: PageProps<"/[lang]/c/[slug]/[number]">["params"]) {
   const { slug, number } = await params;
   const n = Number(number);
   if (!getBoard(slug)?.mirror || !Number.isInteger(n) || n <= 0) return null;
   return getMirrorThread(slug, n);
 }
 
-export async function generateMetadata(props: PageProps<"/c/[slug]/[number]">): Promise<Metadata> {
+export async function generateMetadata(props: PageProps<"/[lang]/c/[slug]/[number]">): Promise<Metadata> {
   const item = await load(props.params);
   if (!item) return {};
   return { title: item.title, description: item.excerpt, alternates: { canonical: item.href } };
 }
 
-async function MirrorView({ params }: { params: PageProps<"/c/[slug]/[number]">["params"] }) {
+async function MirrorView({ params }: { params: PageProps<"/[lang]/c/[slug]/[number]">["params"] }) {
   const item = await load(params);
   if (!item) notFound();
   const board = getBoard(item.board)!;
@@ -105,7 +105,7 @@ async function MirrorView({ params }: { params: PageProps<"/c/[slug]/[number]">[
   );
 }
 
-export default function MirrorPage(props: PageProps<"/c/[slug]/[number]">) {
+export default function MirrorPage(props: PageProps<"/[lang]/c/[slug]/[number]">) {
   return (
     <Suspense fallback={<div className="container-narrow page"><FeedSkeleton /></div>}>
       <MirrorView params={props.params} />

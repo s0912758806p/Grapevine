@@ -6,7 +6,7 @@ import { Columns } from "@/components/layout/Columns";
 import { BOARDS } from "@/lib/boards";
 import { parseSort } from "@/lib/forum/query";
 
-async function Feed({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
+async function Feed({ searchParams }: { searchParams: PageProps<"/[lang]">["searchParams"] }) {
   const sort = parseSort((await searchParams).sort);
   return (
     <>
@@ -23,7 +23,7 @@ async function Feed({ searchParams }: { searchParams: PageProps<"/">["searchPara
   );
 }
 
-export default function HomePage(props: PageProps<"/">) {
+export default function HomePage(props: PageProps<"/[lang]">) {
   return (
     <Columns
       aside={

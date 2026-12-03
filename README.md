@@ -89,23 +89,26 @@ npm run dev
 ```
 src/
 ├── app/                       # 路由（App Router）
-│   ├── layout.tsx             # 根版面：頂欄、範例資料提示、頁尾、手機分頁列、防閃爍的主題腳本
+│   ├── [lang]/                # 每個頁面都在語言區段下：中文網址不加前綴（重寫到 zh-TW），英文在 /en
+│   │   ├── layout.tsx         # 根版面：html lang、頂欄、範例資料提示、頁尾、手機分頁列、流量分析
+│   │   ├── error.tsx          # 頁面錯誤畫面（例如 GitHub 暫時無回應）
+│   │   ├── not-found.tsx      # 頁面內的 404（例如主題不存在）
+│   │   ├── page.tsx           # 動態牆
+│   │   ├── c/[slug]/page.tsx  # 看板（含職缺篩選、八卦牆、聚會列表）
+│   │   ├── c/[slug]/[number]/page.tsx # 同步文章（週刊、職缺）
+│   │   ├── t/[number]/page.tsx # 主題頁
+│   │   ├── u/[login]/page.tsx # 個人頁
+│   │   ├── new/page.tsx       # 發表主題
+│   │   ├── search/page.tsx    # 搜尋
+│   │   ├── bookmarks/page.tsx # 本機收藏
+│   │   ├── meetups/page.tsx   # 聚會地圖
+│   │   ├── stats/page.tsx     # 論壇數據
+│   │   ├── boards/page.tsx    # 所有看板
+│   │   └── login/page.tsx     # 登入頁
+│   ├── global-not-found.tsx   # 完全沒有對應路由的網址（雙語 404）
+│   ├── fonts.ts               # 字型與防閃爍的主題腳本（版面與全域 404 共用）
 │   ├── globals.css            # 設計系統 token（淺色／深色）與共用元件樣式
 │   ├── actions.ts             # Server Actions：發文、回覆、反應、投票、採納解答、登出（匿名發文尚未開放）
-│   ├── error.tsx              # 頁面錯誤畫面（例如 GitHub 暫時無回應）
-│   ├── not-found.tsx          # 404 頁
-│   ├── page.tsx               # 動態牆
-│   ├── c/[slug]/page.tsx      # 看板（含職缺篩選、八卦牆、聚會列表）
-│   ├── c/[slug]/[number]/page.tsx # 同步文章（週刊、職缺）
-│   ├── t/[number]/page.tsx    # 主題頁
-│   ├── u/[login]/page.tsx     # 個人頁
-│   ├── new/page.tsx           # 發表主題
-│   ├── search/page.tsx        # 搜尋
-│   ├── bookmarks/page.tsx     # 本機收藏
-│   ├── meetups/page.tsx       # 聚會地圖
-│   ├── stats/page.tsx         # 論壇數據
-│   ├── boards/page.tsx        # 所有看板
-│   ├── login/page.tsx         # 登入頁
 │   ├── api/auth/login/route.ts    # 開始 GitHub App 登入（state 防 CSRF）
 │   ├── api/auth/callback/route.ts # GitHub 回呼：換 token、建立加密 session
 │   ├── opengraph-image.png    # 分享預覽圖（twitter-image.png 是同一張）
@@ -123,6 +126,12 @@ src/
     ├── format.ts              # 日期與頭像格式化
     ├── bookmarks.ts           # 本機收藏
     ├── analytics.ts           # 流量分析：送出前去掉網址的查詢字串
+    ├── i18n/
+    │   ├── locales.ts         # 語言與網址規則（localePath、stripLocale）
+    │   ├── format.ts          # 字典字串的佔位與複數
+    │   ├── dict/              # 字典：zh-TW 是來源，en 的型別由它推導
+    │   ├── server.ts          # Server Components 取得語言與字典（next/root-params）
+    │   └── client.tsx         # Client Components 用的 I18nProvider／useI18n
     ├── github/
     │   ├── graphql.ts         # GitHub GraphQL／REST 請求
     │   ├── oauth.ts           # GitHub App 使用者授權與 token 續期

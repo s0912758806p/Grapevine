@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
 import { BottomNav } from "@/components/layout/Nav";
 import { DataBanner, Footer, TopBar } from "@/components/layout/Shell";
 import { SiteAnalytics } from "@/components/layout/SiteAnalytics";
-import "./globals.css";
-
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
-const mono = JetBrains_Mono({ variable: "--font-mono", subsets: ["latin"] });
+import { I18nProvider } from "@/lib/i18n/client";
+import { clientDictionary } from "@/lib/i18n/dict";
+import { htmlLang, LOCALES } from "@/lib/i18n/locales";
+import { getDictionary, getLocale } from "@/lib/i18n/server";
+import { inter, mono, THEME_SCRIPT } from "../fonts";
+import "../globals.css";
 
 const SITE_URL = process.env.SITE_URL ?? "https://grapevine-six-gr925.vercel.app";
 
@@ -25,12 +26,16 @@ export const viewport: Viewport = {
   ],
 };
 
-// Applies a saved theme before first paint (see docs: preventing flash before hydration).
-const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}})()`;
+/** Both languages are prerendered; Cache Components needs at least one value per root param. */
+export function generateStaticParams() {
+  return LOCALES.map((lang) => ({ lang }));
+}
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
+  const locale = await getLocale();
+  const dict = await getDictionary();
   return (
-    <html lang="zh-Hant-TW" className={`${inter.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang={htmlLang(locale)} className={`${inter.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
@@ -38,11 +43,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a href="#main" className="skip-link">
           跳到主要內容
         </a>
-        <TopBar />
-        <DataBanner />
-        {children}
-        <Footer />
-        <BottomNav />
+        <I18nProvider locale={locale} dict={clientDictionary(dict)}>
+          <TopBar />
+          <DataBanner />
+          {children}
+          <Footer />
+          <BottomNav />
+        </I18nProvider>
         {/* Page views only, cookie-free; the script exists only on Vercel. */}
         {process.env.VERCEL ? <SiteAnalytics /> : null}
       </body>

@@ -36,6 +36,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // Unmatched URLs skip the [lang] root layout, so they need their own 404 page.
+  experimental: { globalNotFound: true },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },
@@ -61,7 +63,30 @@ const nextConfig: NextConfig = {
       { source: "/issue-submitted", destination: "/", permanent: true },
       { source: "/manage-repositories", destination: "/", permanent: true },
       { source: "/repository-issue/:repo/:number", destination: "/", permanent: true },
+      // Chinese pages are served without a prefix; /zh-TW/... is only the internal rewrite target.
+      { source: "/zh-TW", destination: "/", permanent: true },
+      { source: "/zh-TW/:path*", destination: "/:path*", permanent: true },
     ];
+  },
+  /**
+   * Chinese keeps the unprefixed URLs (/t/101); English lives under /en. Pages sit
+   * in app/[lang], so unprefixed paths are rewritten to /zh-TW/... before routing.
+   * Excluded: /en, the rewrite target itself, API routes, Next and Vercel internals,
+   * metadata routes and files in public/.
+   */
+  async rewrites() {
+    return {
+      beforeFiles: [
+        { source: "/", destination: "/zh-TW" },
+        {
+          source:
+            "/:path((?!en(?:/|$)|zh-TW(?:/|$)|api/|_next/|_vercel/|robots\\.txt$|sitemap\\.xml$|icon\\.svg$|og-image\\.png$|opengraph-image|twitter-image|build-info\\.json$).+)",
+          destination: "/zh-TW/:path",
+        },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
   },
 };
 

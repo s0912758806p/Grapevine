@@ -19,7 +19,7 @@ export function generateStaticParams() {
   return BOARDS.map((b) => ({ slug: b.slug }));
 }
 
-export async function generateMetadata(props: PageProps<"/c/[slug]">): Promise<Metadata> {
+export async function generateMetadata(props: PageProps<"/[lang]/c/[slug]">): Promise<Metadata> {
   const { slug } = await props.params;
   const board = getBoard(slug);
   if (!board) return {};
@@ -35,7 +35,7 @@ const BOARD_ICON: Record<Board["kind"], IconName> = {
   meetup: "mapPin",
 };
 
-type SearchParams = PageProps<"/c/[slug]">["searchParams"];
+type SearchParams = PageProps<"/[lang]/c/[slug]">["searchParams"];
 
 function first(v: string | string[] | undefined) {
   return Array.isArray(v) ? v[0] : v;
@@ -221,7 +221,7 @@ function BoardBody({ board, searchParams }: { board: Board; searchParams: Search
   return <SortedList board={board} searchParams={searchParams} />;
 }
 
-async function BoardView({ params, searchParams }: { params: PageProps<"/c/[slug]">["params"]; searchParams: SearchParams }) {
+async function BoardView({ params, searchParams }: { params: PageProps<"/[lang]/c/[slug]">["params"]; searchParams: SearchParams }) {
   const { slug } = await params;
   const board = getBoard(slug);
   if (!board) notFound();
@@ -292,7 +292,7 @@ async function BoardView({ params, searchParams }: { params: PageProps<"/c/[slug
   );
 }
 
-export default function BoardPage(props: PageProps<"/c/[slug]">) {
+export default function BoardPage(props: PageProps<"/[lang]/c/[slug]">) {
   return (
     <Suspense fallback={<div className="container-narrow page"><FeedSkeleton /></div>}>
       <BoardView params={props.params} searchParams={props.searchParams} />
