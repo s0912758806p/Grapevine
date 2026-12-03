@@ -5,7 +5,7 @@ import { signOut } from "@/app/actions";
 import { Icon } from "@/components/Icon";
 import { Avatar } from "@/components/forum/bits";
 import { Columns } from "@/components/layout/Columns";
-import { githubApp, missingSignInEnv } from "@/lib/config";
+import { githubApp, missingSignInEnv, siteLinks } from "@/lib/config";
 import { safeReturnTo } from "@/lib/github/return-to";
 import { getViewer } from "@/lib/session";
 
@@ -27,6 +27,7 @@ async function LoginPanel({ searchParams }: { searchParams: PageProps<"/login">[
   const error = typeof sp.error === "string" ? ERRORS[sp.error] : undefined;
   const returnTo = safeReturnTo(typeof sp.returnTo === "string" ? sp.returnTo : undefined);
   const configured = githubApp() !== null;
+  const links = siteLinks();
 
   if (viewer) {
     return (
@@ -61,10 +62,24 @@ async function LoginPanel({ searchParams }: { searchParams: PageProps<"/login">[
         </p>
       )}
       {configured ? (
-        <a className="btn btn-primary" href={`/api/auth/login?returnTo=${encodeURIComponent(returnTo)}`}>
-          <Icon name="github" />
-          以 GitHub 繼續
-        </a>
+        <>
+          <a className="btn btn-primary" href={`/api/auth/login?returnTo=${encodeURIComponent(returnTo)}`}>
+            <Icon name="github" />
+            以 GitHub 繼續
+          </a>
+          {links.demoUrl && (
+            <p className="text-2" style={{ margin: 0, fontSize: 14 }}>
+              不想授權 GitHub？可以先到 <a href={links.demoUrl}>示範站</a> 隨意發文、回覆、投票，內容不會儲存。
+            </p>
+          )}
+        </>
+      ) : links.mainUrl ? (
+        <p className="notice tone-amber" style={{ margin: 0 }}>
+          <Icon name="info" className="ico-sm" />
+          <span>
+            這是示範站，不需要登入就能試用發文、回覆和投票（不會儲存）。要用 GitHub 帳號真的發文，請到 <a href={links.mainUrl}>正式站</a>。
+          </span>
+        </p>
       ) : (
         <>
           <p className="notice tone-amber" style={{ margin: 0 }}>

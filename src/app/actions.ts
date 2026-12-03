@@ -11,7 +11,7 @@
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { getBoard } from "@/lib/boards";
-import { githubApp } from "@/lib/config";
+import { githubApp, siteLinks } from "@/lib/config";
 import { GitHubError } from "@/lib/github/graphql";
 import { dataSource } from "@/lib/forum";
 import { addComment, createDiscussion, setAnswer, setReaction, setUpvote, votePoll, type ReactionContent } from "@/lib/forum/github-write";
@@ -26,10 +26,12 @@ export interface ActionState {
   needsLogin?: boolean;
 }
 
-const NOT_CONNECTED: ActionState = {
-  ok: false,
-  message: "尚未連接 GitHub Discussions，所以這次不會被儲存。內容已通過檢查，接上後就能直接發佈。",
-};
+/** Sample-data mode: the demo site says so plainly; elsewhere (local, previews) it's a setup hint. */
+function notConnected(): ActionState {
+  return siteLinks().mainUrl
+    ? { ok: false, message: "這是示範站，所以不會儲存。內容已通過檢查；到正式站用 GitHub 登入後就能真的發佈。" }
+    : { ok: false, message: "尚未連接 GitHub Discussions，所以這次不會被儲存。內容已通過檢查，接上後就能直接發佈。" };
+}
 
 function text(formData: FormData, key: string): string {
   const v = formData.get(key);
@@ -45,7 +47,7 @@ const MEETUP_FIELD_MAX = 100;
 
 /** Resolves the member's token, or an ActionState explaining why we can't write. */
 async function writer(): Promise<{ token: string } | ActionState> {
-  if (dataSource() === "fixtures") return NOT_CONNECTED;
+  if (dataSource() === "fixtures") return notConnected();
   if (!githubApp()) return { ok: false, message: "網站還沒有設定 GitHub 登入，暫時無法發文。" };
   const session = await getWriteSession();
   if ("error" in session) {
@@ -193,7 +195,7 @@ export async function postRumor(_prev: ActionState | null, formData: FormData): 
   const body = text(formData, "body");
   if (body.length < 10) return { ok: false, message: "至少寫 10 個字。", fieldErrors: { body: "至少寫 10 個字。" } };
   if (body.length > 280) return { ok: false, message: "最多 280 字。", fieldErrors: { body: "最多 280 字。" } };
-  if (dataSource() === "fixtures") return NOT_CONNECTED;
+  if (dataSource() === "fixtures") return notConnected();
   return { ok: false, message: "匿名發文還沒有開放：需要先設定代發用的 bot 帳號。目前可以為八卦投票。" };
 }
 

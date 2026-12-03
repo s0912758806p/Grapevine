@@ -11,7 +11,7 @@ import { EmptyState } from "@/components/forum/ThreadCard";
 import styles from "@/components/forum/forum.module.css";
 import { Columns } from "@/components/layout/Columns";
 import { BOARDS, getBoard, type Board } from "@/lib/boards";
-import { getBoardStatus, listThreads } from "@/lib/forum";
+import { dataSource, getBoardStatus, listThreads } from "@/lib/forum";
 import { parseSort } from "@/lib/forum/query";
 import type { Thread } from "@/lib/forum/types";
 
@@ -146,7 +146,7 @@ async function RumorWall() {
   const rumors = await listThreads({ board: "rumors", sort: "new" });
   return (
     <>
-      <RumorBox />
+      <RumorBox planned={dataSource() !== "fixtures"} />
       {rumors.length === 0 && <EmptyState title="還沒有八卦" body="匿名發文開放後，這裡會出現大家聽到的消息。" />}
       <div className="grid-2">
         {rumors.map((t) => (

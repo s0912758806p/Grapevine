@@ -8,6 +8,7 @@ import { Suspense } from "react";
 import { signOut } from "@/app/actions";
 import { Icon, Logo } from "@/components/Icon";
 import { Avatar } from "@/components/forum/bits";
+import { siteLinks } from "@/lib/config";
 import { dataSource, forumRepoUrl } from "@/lib/forum";
 import { getViewer } from "@/lib/session";
 import styles from "./layout.module.css";
@@ -85,11 +86,19 @@ export function TopBar() {
 
 export function DataBanner() {
   if (dataSource() !== "fixtures") return null;
+  const { mainUrl } = siteLinks();
   return (
     <div className={styles.banner} role="note">
       <div className={`container ${styles.bannerInner}`}>
         <Icon name="info" className="ico-sm" />
-        <span>目前顯示的是範例資料，尚未連接 GitHub Discussions。發文、回覆和投票暫時不會儲存。</span>
+        {mainUrl ? (
+          <span>
+            這是示範站：顯示的是範例資料，可以隨意發文、回覆、投票試試，內容不會儲存。
+            <a href={mainUrl}>前往正式站</a>
+          </span>
+        ) : (
+          <span>目前顯示的是範例資料，尚未連接 GitHub Discussions。發文、回覆和投票暫時不會儲存。</span>
+        )}
       </div>
     </div>
   );

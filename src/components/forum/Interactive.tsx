@@ -252,8 +252,25 @@ export function CommentActions({
   );
 }
 
-export function RumorBox() {
+/**
+ * Anonymous posting box. With real GitHub data it shows a "planned" note
+ * instead of a form, because posting needs a bot account that doesn't exist
+ * yet (a form that always fails reads as broken). With sample data the form is
+ * live so visitors can try it; nothing is stored.
+ */
+export function RumorBox({ planned }: { planned: boolean }) {
   const [state, action, pending] = useActionState(postRumor, null);
+  if (planned) {
+    return (
+      <div className="card card-pad stack" style={{ gap: 6 }}>
+        <strong>匿名爆料：規劃中</strong>
+        <p className="text-2" style={{ margin: 0, fontSize: 14 }}>
+          Discussions 會公開顯示發文者，所以匿名文章要改由論壇的 bot 帳號代發，並搭配發文頻率限制與檢舉機制，
+          這部分還在設計。現在可以為下面的八卦投票，判斷可不可信。
+        </p>
+      </div>
+    );
+  }
   return (
     <form action={action} className="card card-pad stack" style={{ gap: 10 }}>
       <label htmlFor="rumor-body" className="label" style={{ margin: 0 }}>
@@ -263,7 +280,7 @@ export function RumorBox() {
       <FormStatus state={state} />
       <div className="row" style={{ gap: 12 }}>
         <span className="muted" style={{ fontSize: 13 }}>
-          對外顯示為「匿名葡萄」。伺服器會記錄帳號以限制頻率、處理檢舉。
+          對外顯示為「匿名葡萄」。這是示範，內容不會儲存。
         </span>
         <button className="btn btn-primary" type="submit" disabled={pending} style={{ marginLeft: "auto" }}>
           {pending ? "送出中…" : "匿名送出"}

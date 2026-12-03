@@ -31,6 +31,7 @@ export function SortTabs({ basePath, current, extra = "" }: { basePath: string; 
 export async function ThreadList({ board, sort, showBoard = true }: { board?: string; sort: SortKey; showBoard?: boolean }) {
   const threads = (await listThreads({ board, sort })).filter((t) => !t.pinned);
   if (threads.length === 0) {
+    if (!board) return <SyncedFallback />;
     return (
       <EmptyState
         title="目前沒有符合的主題"
@@ -42,6 +43,26 @@ export async function ThreadList({ board, sort, showBoard = true }: { board?: st
     <>
       {threads.map((t) => (
         <ThreadCard key={t.number} thread={t} showBoard={showBoard} />
+      ))}
+    </>
+  );
+}
+
+const FALLBACK_PER_BOARD = 4;
+
+/**
+ * Home feed when the forum has no discussions yet: rather than an empty page,
+ * show the newest items synced from the Weekly and Jobs source repos (clearly
+ * labelled as synced), so a first-time visitor still sees how the feed works.
+ */
+async function SyncedFallback() {
+  const [weekly, jobs] = await Promise.all([listThreads({ board: "weekly", sort: "new" }), listThreads({ board: "jobs", sort: "new" })]);
+  const synced = [...weekly.slice(0, FALLBACK_PER_BOARD), ...jobs.slice(0, FALLBACK_PER_BOARD)];
+  return (
+    <>
+      <EmptyState title="論壇剛開張，還沒有人發文" body="先看看從週刊共讀與職缺同步過來的最新內容，或成為第一個發文的人。" />
+      {synced.map((t) => (
+        <ThreadCard key={`${t.board}-${t.number}`} thread={t} showBoard />
       ))}
     </>
   );
