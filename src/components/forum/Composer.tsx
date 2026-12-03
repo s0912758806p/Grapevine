@@ -37,12 +37,14 @@ function readDraft(): Draft | null {
 
 const noopSubscribe = () => () => {};
 
-export interface ComposerBoard extends Pick<Board, "slug" | "name" | "hint" | "kind"> {
+export interface ComposerBoard extends Pick<Board, "slug" | "kind"> {
+  name: string;
+  hint: string;
   /** Why this board can't take new threads right now, if it can't. */
   disabledReason?: string;
 }
 
-export function Composer({ boards, initialBoard, cities }: { boards: ComposerBoard[]; initialBoard: string; cities: string[] }) {
+export function Composer({ boards, initialBoard, cities }: { boards: ComposerBoard[]; initialBoard: string; cities: { value: string; label: string }[] }) {
   const [draft, setDraft] = useState<Draft>({ board: initialBoard, title: "", body: "", tags: "" });
   const [restored, setRestored] = useState(false);
   // The saved draft is only readable in the browser, so offer it after hydration instead of rendering it on the server.
@@ -202,7 +204,9 @@ export function Composer({ boards, initialBoard, cities }: { boards: ComposerBoa
                   選擇城市
                 </option>
                 {cities.map((c) => (
-                  <option key={c}>{c}</option>
+                  <option key={c.value} value={c.value}>
+                    {c.label}
+                  </option>
                 ))}
               </select>
             </label>

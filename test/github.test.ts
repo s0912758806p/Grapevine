@@ -109,8 +109,8 @@ describe("GitHub Discussions mapping", () => {
 
 describe("mirrored issues", () => {
   it("extracts job facts without inventing them", () => {
-    expect(jobFacts("[徵才][台北] React 工程師", [])).toMatchObject({ company: "未註明", place: "tpe", type: "full", pay: "未註明" });
-    expect(jobFacts("[某公司] 遠端接案 月薪 6 萬", [])).toMatchObject({ company: "某公司", place: "remote", type: "contract", pay: "見內文" });
+    expect(jobFacts("[徵才][台北] React 工程師", [])).toEqual({ company: null, place: "tpe", type: "full", pay: null });
+    expect(jobFacts("[某公司] 遠端接案 月薪 6 萬", [])).toEqual({ company: "某公司", place: "remote", type: "contract", pay: "see-body" });
     expect(jobFacts("Frontend Intern", ["新竹"])).toMatchObject({ place: "hsc", type: "part" });
   });
 

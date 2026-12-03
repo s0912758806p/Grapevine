@@ -3,11 +3,13 @@ import styles from "@/components/forum/forum.module.css";
 import { Columns } from "@/components/layout/Columns";
 import { getBoard } from "@/lib/boards";
 import { dataSource, getStats } from "@/lib/forum";
+import { boardText } from "@/lib/i18n/labels";
+import { getDictionary } from "@/lib/i18n/server";
 
 export const metadata: Metadata = { title: "論壇數據", description: "Grapevine 每週新主題、回覆與問答解決率。" };
 
 export default async function StatsPage() {
-  const stats = await getStats();
+  const [stats, dict] = await Promise.all([getStats(), getDictionary()]);
   const maxDaily = Math.max(1, ...stats.daily);
   const maxBoard = Math.max(1, ...stats.repliesByBoard.map((b) => b.count));
   const kpis = [
@@ -54,7 +56,7 @@ export default async function StatsPage() {
         <div className="stack" style={{ gap: 10 }}>
           {stats.repliesByBoard.map((b) => (
             <div key={b.board} className={styles.hbar}>
-              <span className="text-2">{getBoard(b.board)?.name ?? b.board}</span>
+              <span className="text-2">{getBoard(b.board) ? boardText(dict, b.board).name : b.board}</span>
               <span className={styles.progress} aria-hidden="true">
                 <span className={styles.progressFill} style={{ display: "block", width: `${(b.count / maxBoard) * 100}%` }} />
               </span>

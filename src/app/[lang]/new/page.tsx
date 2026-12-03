@@ -7,12 +7,14 @@ import { Columns } from "@/components/layout/Columns";
 import { BOARDS } from "@/lib/boards";
 import { dataSource, getBoardStatus } from "@/lib/forum";
 import { MEETUP_CITIES } from "@/lib/forum/meta";
+import { boardText, cityLabel } from "@/lib/i18n/labels";
+import { getDictionary } from "@/lib/i18n/server";
 import { getViewer } from "@/lib/session";
 
 export const metadata: Metadata = { title: "發表主題", robots: { index: false } };
 
 async function ComposerForViewer({ searchParams }: { searchParams: PageProps<"/[lang]/new">["searchParams"] }) {
-  const [sp, status, viewer] = await Promise.all([searchParams, getBoardStatus(), getViewer()]);
+  const [sp, status, viewer, dict] = await Promise.all([searchParams, getBoardStatus(), getViewer(), getDictionary()]);
   const requested = typeof sp.board === "string" ? sp.board : "";
 
   if (dataSource() === "github" && !viewer) {
@@ -22,8 +24,8 @@ async function ComposerForViewer({ searchParams }: { searchParams: PageProps<"/[
 
   const boards: ComposerBoard[] = BOARDS.map((b) => ({
     slug: b.slug,
-    name: b.name,
-    hint: b.hint,
+    name: boardText(dict, b.slug).name,
+    hint: boardText(dict, b.slug).hint,
     kind: b.kind,
     disabledReason: b.maintainersOnly
       ? "僅版主可發"
@@ -34,7 +36,7 @@ async function ComposerForViewer({ searchParams }: { searchParams: PageProps<"/[
           : undefined,
   }));
   const initial = boards.find((b) => b.slug === requested && !b.disabledReason)?.slug ?? boards.find((b) => !b.disabledReason)?.slug ?? "qa";
-  return <Composer key={initial} initialBoard={initial} boards={boards} cities={Object.keys(MEETUP_CITIES)} />;
+  return <Composer key={initial} initialBoard={initial} boards={boards} cities={Object.keys(MEETUP_CITIES).map((c) => ({ value: c, label: cityLabel(dict, c) }))} />;
 }
 
 export default function NewThreadPage(props: PageProps<"/[lang]/new">) {

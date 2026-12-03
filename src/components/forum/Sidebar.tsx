@@ -5,12 +5,14 @@
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { getHotTags, getLeaderboard, listThreads } from "@/lib/forum";
+import { cityLabel } from "@/lib/i18n/labels";
+import { getDictionary } from "@/lib/i18n/server";
 import { levelLabel } from "@/lib/levels";
 import { Avatar } from "./bits";
 import styles from "./forum.module.css";
 
 export async function Leaderboard() {
-  const leaders = await getLeaderboard();
+  const [leaders, dict] = await Promise.all([getLeaderboard(), getDictionary()]);
   if (leaders.length === 0) return null;
   return (
     <section className={`card ${styles.widget}`} aria-labelledby="leaders-h">
@@ -28,7 +30,7 @@ export async function Leaderboard() {
                 {entry.member.name}
               </Link>
               <span className="muted" style={{ fontSize: 12 }}>
-                {levelLabel(entry.xp)}
+                {levelLabel(dict, entry.xp)}
               </span>
             </span>
             <span className="text-2" style={{ fontSize: 13 }}>
@@ -79,7 +81,7 @@ export async function WeeklyCard() {
 }
 
 export async function NextMeetup() {
-  const [next] = await listThreads({ board: "meetups", sort: "new", limit: 1 });
+  const [[next], dict] = await Promise.all([listThreads({ board: "meetups", sort: "new", limit: 1 }), getDictionary()]);
   if (!next?.meetup) return null;
   return (
     <section className={`card ${styles.widget} stack`} style={{ gap: 8 }}>
@@ -93,7 +95,7 @@ export async function NextMeetup() {
       </h2>
       <p className="text-2 row" style={{ margin: 0, fontSize: 13, gap: 6 }}>
         <Icon name="mapPin" size={16} />
-        {next.meetup.city} · {next.meetup.when} · {next.meetup.venue}
+        {cityLabel(dict, next.meetup.city)} · {next.meetup.when} · {next.meetup.venue}
       </p>
       <Link href="/meetups" style={{ fontSize: 14, fontWeight: 600 }}>
         查看聚會地圖
@@ -102,7 +104,7 @@ export async function NextMeetup() {
   );
 }
 
-export function BoardRules({ rules }: { rules: string[] }) {
+export function BoardRules({ rules }: { rules: readonly string[] }) {
   return (
     <section className={`card ${styles.widget}`} aria-labelledby="rules-h">
       <h2 id="rules-h" className={styles.widgetTitle}>

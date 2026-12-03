@@ -5,6 +5,8 @@ import { HotTags, Leaderboard, NextMeetup, WeeklyCard } from "@/components/forum
 import { Columns } from "@/components/layout/Columns";
 import { BOARDS } from "@/lib/boards";
 import { parseSort } from "@/lib/forum/query";
+import { boardText } from "@/lib/i18n/labels";
+import { getDictionary } from "@/lib/i18n/server";
 
 async function Feed({ searchParams }: { searchParams: PageProps<"/[lang]">["searchParams"] }) {
   const sort = parseSort((await searchParams).sort);
@@ -23,7 +25,8 @@ async function Feed({ searchParams }: { searchParams: PageProps<"/[lang]">["sear
   );
 }
 
-export default function HomePage(props: PageProps<"/[lang]">) {
+export default async function HomePage(props: PageProps<"/[lang]">) {
+  const dict = await getDictionary();
   return (
     <Columns
       aside={
@@ -39,7 +42,7 @@ export default function HomePage(props: PageProps<"/[lang]">) {
         <div style={{ display: "flex", gap: 8, width: "max-content" }}>
           {BOARDS.map((b) => (
             <Link key={b.slug} href={`/c/${b.slug}`} className="pill">
-              {b.name}
+              {boardText(dict, b.slug).name}
             </Link>
           ))}
         </div>

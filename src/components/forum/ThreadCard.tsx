@@ -6,12 +6,13 @@ import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { upCount } from "@/lib/forum/query";
 import type { Thread } from "@/lib/forum/types";
+import { getDictionary } from "@/lib/i18n/server";
 import { Avatar, BoardChip, SolvedChip } from "./bits";
 import { BookmarkButton } from "./BookmarkButton";
 import { RelativeTime } from "./RelativeTime";
 import styles from "./forum.module.css";
 
-export function ThreadCard({ thread, showBoard = true }: { thread: Thread; showBoard?: boolean }) {
+export async function ThreadCard({ thread, showBoard = true }: { thread: Thread; showBoard?: boolean }) {
   const href = thread.href ?? `/t/${thread.number}`;
   return (
     <article className={`card ${styles.threadCard}`}>
@@ -37,7 +38,7 @@ export function ThreadCard({ thread, showBoard = true }: { thread: Thread; showB
       <div className={styles.meta}>
         <Avatar member={thread.author} anonymous={thread.anonymous} />
         <span className="text-2" style={{ fontWeight: 600 }}>
-          {thread.anonymous ? "匿名葡萄" : thread.author.name}
+          {thread.anonymous ? (await getDictionary()).common.anonymous : thread.author.name}
         </span>
         <span aria-hidden="true">·</span>
         <RelativeTime iso={thread.createdAt} />

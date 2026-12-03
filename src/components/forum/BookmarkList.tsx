@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { bookmarkHref, removeBookmark, useBookmarks } from "@/lib/bookmarks";
 import { getBoard } from "@/lib/boards";
+import { useI18n } from "@/lib/i18n/client";
 import { RelativeTime } from "./RelativeTime";
 
 export function BookmarkList() {
   const bookmarks = useBookmarks();
+  const { t } = useI18n();
   if (bookmarks.length === 0) {
     return (
       <div className="card empty">
@@ -25,7 +27,7 @@ export function BookmarkList() {
         return (
           <li key={href} className="card card-pad row" style={{ flexWrap: "nowrap" }}>
             <div style={{ flex: 1, minWidth: 0 }}>
-              {board && <span className={`chip tone-${board.tone}`}>{board.name}</span>}
+              {board && <span className={`chip tone-${board.tone}`}>{t.boardNames[board.slug as keyof typeof t.boardNames]}</span>}
               <Link href={href} style={{ display: "block", fontWeight: 700, color: "var(--text)", marginTop: 6 }}>
                 {b.title}
               </Link>

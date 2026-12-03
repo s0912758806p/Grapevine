@@ -14,6 +14,8 @@ import { BOARDS, getBoard, type Board } from "@/lib/boards";
 import { dataSource, getBoardStatus, listThreads } from "@/lib/forum";
 import { parseSort } from "@/lib/forum/query";
 import type { Thread } from "@/lib/forum/types";
+import { boardText, cityLabel, jobCompany, jobPay, jobPlace, jobType } from "@/lib/i18n/labels";
+import { getDictionary } from "@/lib/i18n/server";
 
 export function generateStaticParams() {
   return BOARDS.map((b) => ({ slug: b.slug }));
@@ -23,7 +25,8 @@ export async function generateMetadata(props: PageProps<"/[lang]/c/[slug]">): Pr
   const { slug } = await props.params;
   const board = getBoard(slug);
   if (!board) return {};
-  return { title: board.name, description: board.description, alternates: { canonical: `/c/${board.slug}` } };
+  const text = boardText(await getDictionary(), board.slug);
+  return { title: text.name, description: text.description, alternates: { canonical: `/c/${board.slug}` } };
 }
 
 const BOARD_ICON: Record<Board["kind"], IconName> = {
@@ -41,19 +44,8 @@ function first(v: string | string[] | undefined) {
   return Array.isArray(v) ? v[0] : v;
 }
 
-const PLACES = [
-  ["", "全部"],
-  ["tpe", "台北"],
-  ["hsc", "新竹"],
-  ["txg", "台中"],
-  ["remote", "遠端"],
-] as const;
-const TYPES = [
-  ["", "全部"],
-  ["full", "全職"],
-  ["part", "兼職"],
-  ["contract", "接案"],
-] as const;
+const PLACES = ["", "tpe", "hsc", "txg", "remote"] as const;
+const TYPES = ["", "full", "part", "contract"] as const;
 
 async function JobList({ searchParams }: { searchParams: SearchParams }) {
   const sp = await searchParams;
@@ -66,6 +58,7 @@ async function JobList({ searchParams }: { searchParams: SearchParams }) {
     const s = q.toString();
     return s ? `/c/jobs?${s}` : "/c/jobs";
   };
+  const dict = await getDictionary();
   const jobs = (await listThreads({ board: "jobs", sort: "new" })).filter(
     (t) => (!place || t.job?.place === place) && (!type || t.job?.type === type),
   );
@@ -74,17 +67,17 @@ async function JobList({ searchParams }: { searchParams: SearchParams }) {
       <div className="card card-flat card-pad stack" style={{ gap: 12 }}>
         <div className={styles.filterRow} role="group" aria-label="地點">
           <span className={styles.filterLabel}>地點</span>
-          {PLACES.map(([id, label]) => (
-            <Link key={label} href={qs(id, type)} className="pill" aria-current={place === id ? "true" : undefined} scroll={false}>
-              {label}
+          {PLACES.map((id) => (
+            <Link key={id || "all"} href={qs(id, type)} className="pill" aria-current={place === id ? "true" : undefined} scroll={false}>
+              {id ? jobPlace(dict, id) : "全部"}
             </Link>
           ))}
         </div>
         <div className={styles.filterRow} role="group" aria-label="類型">
           <span className={styles.filterLabel}>類型</span>
-          {TYPES.map(([id, label]) => (
-            <Link key={label} href={qs(place, id)} className="pill" aria-current={type === id ? "true" : undefined} scroll={false}>
-              {label}
+          {TYPES.map((id) => (
+            <Link key={id || "all"} href={qs(place, id)} className="pill" aria-current={type === id ? "true" : undefined} scroll={false}>
+              {id ? jobType(dict, id) : "全部"}
             </Link>
           ))}
         </div>
@@ -95,13 +88,13 @@ async function JobList({ searchParams }: { searchParams: SearchParams }) {
       {jobs.length === 0 ? (
         <EmptyState title="這個條件下暫時沒有職缺" body="換個條件看看，或追蹤這個看板等新職缺。" />
       ) : (
-        jobs.map((t) => <JobCard key={t.number} thread={t} />)
+        jobs.map((t) => <JobCard key={t.number} thread={t} dict={dict} />)
       )}
     </>
   );
 }
 
-function JobCard({ thread }: { thread: Thread }) {
+function JobCard({ thread, dict }: { thread: Thread; dict: Awaited<ReturnType<typeof getDictionary>> }) {
   const job = thread.job!;
   return (
     <article className={`card ${styles.job}`}>
@@ -115,13 +108,13 @@ function JobCard({ thread }: { thread: Thread }) {
           </Link>
         </h2>
         <div className="row text-2" style={{ gap: 14, fontSize: 13 }}>
-          <span>{job.company}</span>
+          <span>{jobCompany(dict, job)}</span>
           <span className="row" style={{ gap: 5 }}>
             <Icon name="mapPin" size={15} />
-            {job.placeLabel}
+            {jobPlace(dict, job.place)}
           </span>
-          <span>{TYPES.find(([id]) => id === job.type)?.[1]}</span>
-          <span>薪資 {job.pay}</span>
+          <span>{jobType(dict, job.type)}</span>
+          <span>薪資 {jobPay(dict, job)}</span>
         </div>
         <div className="row" style={{ gap: 6 }}>
           {thread.tags.map((g) => (
@@ -143,7 +136,7 @@ function JobCard({ thread }: { thread: Thread }) {
 }
 
 async function RumorWall() {
-  const rumors = await listThreads({ board: "rumors", sort: "new" });
+  const [rumors, dict] = await Promise.all([listThreads({ board: "rumors", sort: "new" }), getDictionary()]);
   return (
     <>
       <RumorBox planned={dataSource() !== "fixtures"} />
@@ -155,7 +148,7 @@ async function RumorWall() {
               <span className="avatar tone-rose" style={{ width: 26, height: 26, fontSize: 12 }} aria-hidden="true">
                 ?
               </span>
-              匿名葡萄 · <RelativeTime iso={t.createdAt} />
+              {dict.common.anonymous} · <RelativeTime iso={t.createdAt} />
             </div>
             <p style={{ margin: 0, fontSize: 15 }}>
               <Link href={`/t/${t.number}`} style={{ color: "var(--text)" }}>
@@ -173,7 +166,7 @@ async function RumorWall() {
 }
 
 async function MeetupList() {
-  const meetups = await listThreads({ board: "meetups", sort: "new" });
+  const [meetups, dict] = await Promise.all([listThreads({ board: "meetups", sort: "new" }), getDictionary()]);
   return (
     <>
       <Link href="/meetups" className="btn" style={{ alignSelf: "flex-start" }}>
@@ -183,7 +176,7 @@ async function MeetupList() {
       {meetups.length === 0 && <EmptyState title="目前沒有聚會" body="在這個看板發文並選擇城市，聚會就會出現在地圖上。" />}
       {meetups.map((t) => (
         <article key={t.number} className="card card-pad stack" style={{ gap: 4 }}>
-          <span style={{ fontSize: 13, fontWeight: 700, color: "var(--grape)" }}>{t.meetup?.city}</span>
+          <span style={{ fontSize: 13, fontWeight: 700, color: "var(--grape)" }}>{t.meetup && cityLabel(dict, t.meetup.city)}</span>
           <h2 style={{ margin: 0, fontSize: 17 }}>
             <Link href={`/t/${t.number}`} style={{ color: "var(--text)" }}>
               {t.title}
@@ -225,7 +218,8 @@ async function BoardView({ params, searchParams }: { params: PageProps<"/[lang]/
   const { slug } = await params;
   const board = getBoard(slug);
   if (!board) notFound();
-  const status = await getBoardStatus();
+  const [status, dict] = await Promise.all([getBoardStatus(), getDictionary()]);
+  const text = boardText(dict, board.slug);
   const hasCategory = status[board.slug] !== false;
   const cta =
     board.maintainersOnly || board.kind === "anonymous" || !hasCategory
@@ -245,10 +239,10 @@ async function BoardView({ params, searchParams }: { params: PageProps<"/[lang]/
               <Link href="/">動態牆</Link> / <Link href="/boards">看板</Link>
             </nav>
             <h1 className="page-title" style={{ color: "var(--text)", margin: "2px 0 4px" }}>
-              {board.name}
+              {text.name}
             </h1>
             <p className="text-2" style={{ margin: 0, maxWidth: 640 }}>
-              {board.description}
+              {text.description}
             </p>
           </div>
           {cta && (
@@ -262,12 +256,12 @@ async function BoardView({ params, searchParams }: { params: PageProps<"/[lang]/
         nav={false}
         aside={
           <>
-            <BoardRules rules={board.rules} />
+            <BoardRules rules={text.rules} />
             {board.mirror && (
               <section className="card card-pad stack" style={{ gap: 8, fontSize: 14 }}>
                 <h2 style={{ margin: 0, fontSize: 15 }}>資料來源</h2>
                 <p className="text-2" style={{ margin: 0 }}>
-                  內容唯讀同步自 {board.mirror.label}，留言請到 GitHub 原文；想在 Grapevine 聊，可以另外發起討論。
+                  內容唯讀同步自 {text.mirrorLabel}，留言請到 GitHub 原文；想在 Grapevine 聊，可以另外發起討論。
                 </p>
                 <a href={`https://github.com/${board.mirror.owner}/${board.mirror.repo}`}>查看原始 repo</a>
               </section>

@@ -64,3 +64,21 @@ test("header search submits to the English search page", async ({ page }) => {
   await page.locator("#site-search").press("Enter");
   await expect(page).toHaveURL(/\/en\/search\?q=react/);
 });
+
+test("English board list uses English names", async ({ page }) => {
+  await page.goto("/en/boards");
+  for (const name of ["Announcements", "General", "Q&A", "Columns", "Weekly Reading", "Jobs", "Rumor Wall", "Meetups"]) {
+    await expect(page.locator("main").getByText(name, { exact: true }).first()).toBeVisible();
+  }
+});
+
+test("English job filters use English place labels", async ({ page }) => {
+  await page.goto("/en/c/jobs");
+  await expect(page.locator("main").getByRole("link", { name: "Remote", exact: true }).first()).toBeVisible();
+});
+
+test("English rumor wall shows the English anonymous name", async ({ page }) => {
+  await page.goto("/en/c/rumors");
+  await expect(page.locator("main").getByText("Anonymous Grape").first()).toBeVisible();
+  await expect(page.locator("main article").getByText("匿名葡萄")).toHaveCount(0);
+});

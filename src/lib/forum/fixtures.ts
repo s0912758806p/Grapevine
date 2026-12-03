@@ -38,7 +38,7 @@ export const MEMBERS = {
   jobs: m("f2e-jobs", "F2E Jobs", "職缺同步機器人。"),
 } satisfies Record<string, Member>;
 
-const ANON: Member = { login: "anonymous", name: "匿名葡萄" };
+const ANON: Member = { login: "anonymous", name: "" };
 
 const r = (up: number, helpful = 0, thanks = 0) => [
   { kind: "up" as const, count: up },
@@ -133,7 +133,7 @@ export const THREADS: Thread[] = [
     tags: ["react", "typescript", "設計系統"],
     replyCount: 4,
     reactions: r(12),
-    job: { company: "[公司名稱]", place: "tpe", placeLabel: "台北・可部分遠端", type: "full", pay: "[待填寫]" },
+    job: { company: "[公司名稱]", place: "tpe", type: "full", pay: "[待填寫]" },
   },
   {
     number: 106,
@@ -147,7 +147,7 @@ export const THREADS: Thread[] = [
     tags: ["vue", "nuxt"],
     replyCount: 1,
     reactions: r(5),
-    job: { company: "[公司名稱]", place: "hsc", placeLabel: "新竹", type: "full", pay: "[待填寫]" },
+    job: { company: "[公司名稱]", place: "hsc", type: "full", pay: "[待填寫]" },
   },
   {
     number: 107,
@@ -161,7 +161,7 @@ export const THREADS: Thread[] = [
     tags: ["nextjs", "node", "remote"],
     replyCount: 7,
     reactions: r(21),
-    job: { company: "[公司名稱]", place: "remote", placeLabel: "遠端", type: "full", pay: "[待填寫]" },
+    job: { company: "[公司名稱]", place: "remote", type: "full", pay: "[待填寫]" },
   },
   {
     number: 108,
@@ -175,7 +175,7 @@ export const THREADS: Thread[] = [
     tags: ["astro", "a11y"],
     replyCount: 0,
     reactions: r(4),
-    job: { company: "[公司名稱]", place: "remote", placeLabel: "遠端", type: "contract", pay: "[待填寫]" },
+    job: { company: "[公司名稱]", place: "remote", type: "contract", pay: "[待填寫]" },
   },
   {
     number: 109,
@@ -189,7 +189,7 @@ export const THREADS: Thread[] = [
     tags: ["html", "css", "實習"],
     replyCount: 2,
     reactions: r(9),
-    job: { company: "[公司名稱]", place: "txg", placeLabel: "台中", type: "part", pay: "[待填寫]" },
+    job: { company: "[公司名稱]", place: "txg", type: "part", pay: "[待填寫]" },
   },
   {
     number: 110,

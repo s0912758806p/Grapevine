@@ -5,23 +5,25 @@
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { listThreads } from "@/lib/forum";
+import { getDictionary } from "@/lib/i18n/server";
 import { SORTS } from "@/lib/forum/query";
 import type { SortKey } from "@/lib/forum/types";
 import { EmptyState, ThreadCard } from "./ThreadCard";
 import styles from "./forum.module.css";
 
-export function SortTabs({ basePath, current, extra = "" }: { basePath: string; current: SortKey; extra?: string }) {
+export async function SortTabs({ basePath, current, extra = "" }: { basePath: string; current: SortKey; extra?: string }) {
+  const labels = (await getDictionary()).feed.sort;
   return (
     <nav aria-label="排序方式" className="seg-group">
       {SORTS.map((s) => (
         <Link
-          key={s.key}
-          href={s.key === "hot" ? `${basePath}${extra ? `?${extra}` : ""}` : `${basePath}?sort=${s.key}${extra ? `&${extra}` : ""}`}
+          key={s}
+          href={s === "hot" ? `${basePath}${extra ? `?${extra}` : ""}` : `${basePath}?sort=${s}${extra ? `&${extra}` : ""}`}
           className="seg"
-          aria-current={s.key === current ? "page" : undefined}
+          aria-current={s === current ? "page" : undefined}
           scroll={false}
         >
-          {s.label}
+          {labels[s]}
         </Link>
       ))}
     </nav>

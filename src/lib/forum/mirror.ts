@@ -26,7 +26,7 @@ type Job = NonNullable<Thread["job"]>;
 
 const POST_TYPES = /^(徵才|徵人|招募|求職|求才|職缺|轉職|hiring|job|remote|遠端|全職|兼職|實習|接案)$/i;
 
-/** Best-effort job facts from title and labels; unknown values stay honest ("未註明"). */
+/** Best-effort job facts from title and labels; unknown values stay null (shown as "not specified"). */
 export function jobFacts(title: string, labels: string[]): Job {
   const text = `${title} ${labels.join(" ")}`.toLowerCase();
   const place: Job["place"] = /遠端|remote|wfh/.test(text)
@@ -38,12 +38,11 @@ export function jobFacts(title: string, labels: string[]): Job {
         : /台中|臺中|taichung/.test(text)
           ? "txg"
           : "other";
-  const placeLabel = { remote: "遠端", tpe: "台北", hsc: "新竹", txg: "台中", other: "未註明" }[place];
   const type: Job["type"] = /接案|外包|freelance|contract/.test(text) ? "contract" : /兼職|實習|intern|part[- ]?time/.test(text) ? "part" : "full";
   // Leading brackets are usually post types ([徵才], [求職]) rather than company names.
   const bracket = title.match(/^\s*[[【]([^\]】]{1,40})[\]】]/)?.[1]?.trim();
-  const company = bracket && !POST_TYPES.test(bracket) ? bracket : "未註明";
-  return { company, place, placeLabel, type, pay: /薪資|salary|\d+\s*[kK萬]/.test(text) ? "見內文" : "未註明" };
+  const company = bracket && !POST_TYPES.test(bracket) ? bracket : null;
+  return { company, place, type, pay: /薪資|salary|\d+\s*[kK萬]/.test(text) ? "see-body" : null };
 }
 
 export function mapIssue(issue: RawIssue, board: Board): Thread {

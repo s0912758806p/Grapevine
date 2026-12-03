@@ -130,6 +130,7 @@ src/
     │   ├── locales.ts         # 語言與網址規則（localePath、stripLocale）
     │   ├── format.ts          # 字典字串的佔位與複數
     │   ├── dict/              # 字典：zh-TW 是來源，en 的型別由它推導
+    │   ├── labels.ts          # 看板、職缺、城市等資料鍵對應到字典文字
     │   ├── server.ts          # Server Components 取得語言與字典（next/root-params）
     │   └── client.tsx         # Client Components 用的 I18nProvider／useI18n
     ├── github/

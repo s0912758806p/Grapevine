@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { formatAbsolute, formatRelative } from "@/lib/format";
-import { LEVELS, badgesFor, levelFor, xpFromStats } from "@/lib/levels";
+import { en } from "@/lib/i18n/dict/en";
+import { zhTW } from "@/lib/i18n/dict/zh-TW";
+import { LEVELS, badgesFor, levelFor, levelLabel, xpFromStats } from "@/lib/levels";
 
 const stats = { threads: 2, replies: 10, accepted: 1, upsReceived: 20, meetups: 0, weeklyStreak: 0 };
 
@@ -22,8 +24,14 @@ describe("levels", () => {
 
   it("reports progress and remaining XP to the next level", () => {
     const info = levelFor(100); // between 50 (Lv2) and 150 (Lv3)
-    expect(info.next).toEqual({ level: 3, title: "枝條", remaining: 50 });
+    expect(info.next).toEqual({ level: 3, remaining: 50 });
     expect(info.progress).toBe(50);
+  });
+
+  it("labels levels in both languages", () => {
+    expect(levelLabel(zhTW, 0)).toBe("Lv.1 種子");
+    expect(levelLabel(zhTW, 100)).toBe("Lv.2 新芽");
+    expect(levelLabel(en, 0)).toMatch(/^Lv\.1 [A-Za-z ]+$/);
   });
 
   it("awards badges only when earned", () => {

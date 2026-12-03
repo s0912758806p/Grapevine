@@ -16,6 +16,8 @@ import styles from "@/components/forum/forum.module.css";
 import { Columns } from "@/components/layout/Columns";
 import { BOARDS, getBoard } from "@/lib/boards";
 import { getMirrorThread, listThreads } from "@/lib/forum";
+import { boardText, jobCompany, jobPay, jobPlace } from "@/lib/i18n/labels";
+import { getDictionary } from "@/lib/i18n/server";
 
 export async function generateStaticParams() {
   const params: { slug: string; number: string }[] = [];
@@ -48,6 +50,8 @@ async function MirrorView({ params }: { params: PageProps<"/[lang]/c/[slug]/[num
   const item = await load(params);
   if (!item) notFound();
   const board = getBoard(item.board)!;
+  const dict = await getDictionary();
+  const text = boardText(dict, board.slug);
   return (
     <Columns
       nav={false}
@@ -55,7 +59,7 @@ async function MirrorView({ params }: { params: PageProps<"/[lang]/c/[slug]/[num
         <section className={`card ${styles.widget} stack`} style={{ gap: 10, fontSize: 14 }}>
           <h2 style={{ margin: 0, fontSize: 15 }}>來源</h2>
           <p className="text-2" style={{ margin: 0 }}>
-            這篇同步自 {board.mirror!.label}，內容唯讀。留言請到 GitHub 原文，或在 Grapevine 開一個討論。
+            這篇同步自 {text.mirrorLabel}，內容唯讀。留言請到 GitHub 原文，或在 Grapevine 開一個討論。
           </p>
           {item.url && (
             <a className="btn" href={item.url}>
@@ -73,7 +77,7 @@ async function MirrorView({ params }: { params: PageProps<"/[lang]/c/[slug]/[num
       <nav aria-label="麵包屑" className="muted row" style={{ fontSize: 14, gap: 8 }}>
         <Link href="/">動態牆</Link>
         <span aria-hidden="true">/</span>
-        <Link href={`/c/${board.slug}`}>{board.name}</Link>
+        <Link href={`/c/${board.slug}`}>{text.name}</Link>
       </nav>
       <div className="row" style={{ gap: 8 }}>
         <BoardChip slug={board.slug} link />
@@ -94,9 +98,9 @@ async function MirrorView({ params }: { params: PageProps<"/[lang]/c/[slug]/[num
         </div>
         {item.job && (
           <dl className="row text-2" style={{ gap: 18, fontSize: 14, margin: "0 0 12px" }}>
-            <div><dt className="muted" style={{ display: "inline" }}>公司 </dt><dd style={{ display: "inline", margin: 0 }}>{item.job.company}</dd></div>
-            <div><dt className="muted" style={{ display: "inline" }}>地點 </dt><dd style={{ display: "inline", margin: 0 }}>{item.job.placeLabel}</dd></div>
-            <div><dt className="muted" style={{ display: "inline" }}>薪資 </dt><dd style={{ display: "inline", margin: 0 }}>{item.job.pay}</dd></div>
+            <div><dt className="muted" style={{ display: "inline" }}>公司 </dt><dd style={{ display: "inline", margin: 0 }}>{jobCompany(dict, item.job)}</dd></div>
+            <div><dt className="muted" style={{ display: "inline" }}>地點 </dt><dd style={{ display: "inline", margin: 0 }}>{jobPlace(dict, item.job.place)}</dd></div>
+            <div><dt className="muted" style={{ display: "inline" }}>薪資 </dt><dd style={{ display: "inline", margin: 0 }}>{jobPay(dict, item.job)}</dd></div>
           </dl>
         )}
         <Markdown source={item.body || "_（原文沒有內文）_"} />

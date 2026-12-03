@@ -66,11 +66,12 @@ export interface Thread {
   url?: string;
   /** Job boards only. */
   job?: {
-    company: string;
+    /** null when the post doesn't say; shown as "not specified". */
+    company: string | null;
     place: "tpe" | "hsc" | "txg" | "remote" | "other";
-    placeLabel: string;
     type: "full" | "part" | "contract";
-    pay: string;
+    /** "see-body" when the post mentions pay without a clear figure; null when it doesn't. */
+    pay: string | "see-body" | null;
   };
   /** Meetup board only. */
   meetup?: { city: string; when: string; venue: string; going: number; lat: number; lng: number };

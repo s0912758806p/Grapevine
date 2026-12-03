@@ -14,6 +14,8 @@ import { Columns } from "@/components/layout/Columns";
 import { getBoard } from "@/lib/boards";
 import { dataSource, getThread, listThreads } from "@/lib/forum";
 import { upCount } from "@/lib/forum/query";
+import { boardText, cityLabel, jobCompany, jobPay, jobPlace } from "@/lib/i18n/labels";
+import { getDictionary } from "@/lib/i18n/server";
 import type { Reply, ThreadDetail } from "@/lib/forum/types";
 
 // Prerender the newest threads; others render on first visit. Cache Components
@@ -130,6 +132,7 @@ async function ThreadView({ params }: { params: PageProps<"/[lang]/t/[number]">[
   const thread = await load(params);
   if (!thread) notFound();
   const board = getBoard(thread.board);
+  const dict = await getDictionary();
   const shownReplies = thread.replies.length + (thread.answer ? 1 : 0);
   const viewer = await getViewer();
   const ctx: ReplyContext = {
@@ -183,7 +186,7 @@ async function ThreadView({ params }: { params: PageProps<"/[lang]/t/[number]">[
                       {r.title}
                     </Link>
                     <div className="muted" style={{ fontSize: 12 }}>
-                      {getBoard(r.board)?.name} · {r.replyCount > 0 ? `${r.replyCount} 則回覆` : "尚無回覆"}
+                      {getBoard(r.board) && boardText(dict, r.board).name} · {r.replyCount > 0 ? `${r.replyCount} 則回覆` : "尚無回覆"}
                       {r.solved ? " · 已解決" : ""}
                     </div>
                   </li>
@@ -198,7 +201,7 @@ async function ThreadView({ params }: { params: PageProps<"/[lang]/t/[number]">[
       <nav aria-label="麵包屑" className="muted row" style={{ fontSize: 14, gap: 8 }}>
         <Link href="/">動態牆</Link>
         <span aria-hidden="true">/</span>
-        <Link href={`/c/${thread.board}`}>{board?.name}</Link>
+        <Link href={`/c/${thread.board}`}>{board && boardText(dict, board.slug).name}</Link>
       </nav>
       <div className="stack" style={{ gap: 10 }}>
         <div className="row" style={{ gap: 8 }}>
@@ -229,14 +232,14 @@ async function ThreadView({ params }: { params: PageProps<"/[lang]/t/[number]">[
         <Markdown source={thread.body} />
         {thread.job && (
           <dl className="row text-2" style={{ gap: 18, fontSize: 14, margin: "12px 0 0" }}>
-            <div><dt className="muted" style={{ display: "inline" }}>公司 </dt><dd style={{ display: "inline", margin: 0 }}>{thread.job.company}</dd></div>
-            <div><dt className="muted" style={{ display: "inline" }}>地點 </dt><dd style={{ display: "inline", margin: 0 }}>{thread.job.placeLabel}</dd></div>
-            <div><dt className="muted" style={{ display: "inline" }}>薪資 </dt><dd style={{ display: "inline", margin: 0 }}>{thread.job.pay}</dd></div>
+            <div><dt className="muted" style={{ display: "inline" }}>公司 </dt><dd style={{ display: "inline", margin: 0 }}>{jobCompany(dict, thread.job)}</dd></div>
+            <div><dt className="muted" style={{ display: "inline" }}>地點 </dt><dd style={{ display: "inline", margin: 0 }}>{jobPlace(dict, thread.job.place)}</dd></div>
+            <div><dt className="muted" style={{ display: "inline" }}>薪資 </dt><dd style={{ display: "inline", margin: 0 }}>{jobPay(dict, thread.job)}</dd></div>
           </dl>
         )}
         {thread.meetup && (
           <dl className="row text-2" style={{ gap: 18, fontSize: 14, margin: "12px 0 0" }}>
-            <div><dt className="muted" style={{ display: "inline" }}>城市 </dt><dd style={{ display: "inline", margin: 0 }}>{thread.meetup.city}</dd></div>
+            <div><dt className="muted" style={{ display: "inline" }}>城市 </dt><dd style={{ display: "inline", margin: 0 }}>{cityLabel(dict, thread.meetup.city)}</dd></div>
             <div><dt className="muted" style={{ display: "inline" }}>時間 </dt><dd style={{ display: "inline", margin: 0 }}>{thread.meetup.when || "見內文"}</dd></div>
             <div><dt className="muted" style={{ display: "inline" }}>地點 </dt><dd style={{ display: "inline", margin: 0 }}>{thread.meetup.venue || "見內文"}</dd></div>
           </dl>

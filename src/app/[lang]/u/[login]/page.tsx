@@ -9,7 +9,8 @@ import styles from "@/components/forum/forum.module.css";
 import { Columns } from "@/components/layout/Columns";
 import { getLeaderboard, getProfile } from "@/lib/forum";
 import { upCount } from "@/lib/forum/query";
-import { badgesFor, levelFor, xpFromStats } from "@/lib/levels";
+import { getDictionary } from "@/lib/i18n/server";
+import { badgesFor, levelFor, levelTitle, xpFromStats } from "@/lib/levels";
 
 // Prerender active members; Cache Components needs at least one entry (see /t/[number]).
 export async function generateStaticParams() {
@@ -38,6 +39,7 @@ async function ProfileView({ params }: { params: PageProps<"/[lang]/u/[login]">[
   if (!profile) notFound();
   const { member, stats } = profile;
   const level = levelFor(xpFromStats(stats));
+  const dict = await getDictionary();
   const topUps = Math.max(0, ...profile.threads.map((t) => upCount(t.reactions)));
   const badges = badgesFor(stats, topUps);
   const statItems = [
@@ -56,7 +58,7 @@ async function ProfileView({ params }: { params: PageProps<"/[lang]/u/[login]">[
             <h1 className="page-title">{member.name}</h1>
             <span className="muted">@{member.login}</span>
             <span className="chip tone-grape">
-              Lv.{level.level} {level.title}
+              Lv.{level.level} {levelTitle(dict, level.level)}
             </span>
           </div>
           {member.bio && (
@@ -66,7 +68,7 @@ async function ProfileView({ params }: { params: PageProps<"/[lang]/u/[login]">[
           )}
           <div style={{ maxWidth: 420 }}>
             <div className="row text-2" style={{ justifyContent: "space-between", fontSize: 13, marginBottom: 6 }}>
-              <span>{level.next ? `距離 Lv.${level.next.level} ${level.next.title}` : "已達最高等級"}</span>
+              <span>{level.next ? `距離 Lv.${level.next.level} ${levelTitle(dict, level.next.level)}` : "已達最高等級"}</span>
               <span>{level.next ? `還差 ${level.next.remaining} 點` : `${level.xp} 點`}</span>
             </div>
             <div className={styles.progress} role="progressbar" aria-label="等級進度" aria-valuemin={0} aria-valuemax={100} aria-valuenow={level.progress}>
@@ -134,9 +136,9 @@ async function ProfileView({ params }: { params: PageProps<"/[lang]/u/[login]">[
                 <span className={styles.badgeIcon}>
                   <Icon name="star" />
                 </span>
-                <span style={{ fontSize: 14, fontWeight: 700 }}>{b.name}</span>
+                <span style={{ fontSize: 14, fontWeight: 700 }}>{dict.badges[b.id].name}</span>
                 <span className="text-2" style={{ fontSize: 12 }}>
-                  {b.description}
+                  {dict.badges[b.id].description}
                 </span>
                 <span className="sr-only">{b.earned ? "已獲得" : "尚未獲得"}</span>
               </li>
