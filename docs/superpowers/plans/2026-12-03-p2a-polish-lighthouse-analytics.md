@@ -1,3 +1,5 @@
+> ⚠ 已被實作紀錄推翻：`.mobile-only` 的斷點維持 768px（不是 1024px）；示範站也部署在 Vercel，分析在兩站都會載入；`<Analytics>` 由 client 元件 `SiteAnalytics.tsx` 包裝（2026-12-03）
+
 # P2 PR A：手機頂欄對齊、Lighthouse、流量分析 Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.

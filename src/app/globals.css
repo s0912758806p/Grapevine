@@ -188,9 +188,10 @@ textarea.field { padding: 12px 14px; resize: vertical; line-height: 1.7; }
 .page-title { margin: 0; font-size: clamp(24px, 3vw, 30px); }
 .page-sub { margin: 4px 0 0; color: var(--text-2); font-size: 15px; }
 
-/* Hidden from 768px up. Below that the element keeps its own display
-   (e.g. .icon-btn stays inline-flex), so nothing is reset to block/inline. */
-@media (min-width: 768px) {
+/* Hidden wherever .desktop-only shows (the exact complement of max-width: 767px,
+   so fractional widths can't show both). Below that the element keeps its own
+   display (e.g. .icon-btn stays inline-flex), so nothing is reset to block/inline. */
+@media not all and (max-width: 767px) {
   .mobile-only { display: none !important; }
 }
 

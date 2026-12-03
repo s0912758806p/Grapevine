@@ -200,7 +200,7 @@ flowchart LR
   只回傳論壇 repo 的結果；標籤與聚會資訊只取自表單欄位，內文裡自行寫的隱藏註解會被移除。
 - **內容**：Markdown 經過 `rehype-sanitize` 過濾後才渲染；八卦牆不顯示作者，版規要求勿指名道姓、勿洩漏個資。
 - **檢查工具**：`npm run check:setup` 只回報每個設定是否就緒，不會印出密鑰的值。
-- **隱私**：流量分析用 Vercel Web Analytics，只收頁面瀏覽統計，不用 cookie；網址的查詢字串（例如搜尋關鍵字）在送出前就去掉。
+- **隱私**：流量分析用 Vercel Web Analytics，只收頁面瀏覽統計，不用 cookie；頁面網址的查詢字串（例如搜尋關鍵字）在送出前就去掉。
 
 請勿把 `.env.local` 或任何 token、client secret 提交進 repo（`.gitignore` 已排除 `.env*`）。
 發現安全問題時，請不要在公開的 issue 或討論中貼出細節，請照 [SECURITY.md](./SECURITY.md) 私下回報。
