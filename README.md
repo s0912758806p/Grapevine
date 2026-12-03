@@ -77,7 +77,7 @@ npm run dev
 | `npm run dev` | 開發伺服器 |
 | `npm run build` | 正式建置（CI 的硬性關卡） |
 | `npm run lint` | ESLint |
-| `npm run typecheck` | TypeScript 型別檢查 |
+| `npm run typecheck` | 產生路由型別（`next typegen`）後做 TypeScript 型別檢查 |
 | `npm test` | Vitest 單元測試（含本 README 的結構檢查） |
 | `npm run test:e2e` | Playwright 冒煙測試：建置後用範例資料啟動，測首頁、回覆、發文預覽、投票、安全標頭、手機寬度（本機用已安裝的 Chrome） |
 | `npm run check:setup` | 檢查 `.env.local`、GitHub 連線與 Discussions 分類是否就緒（不會印出密鑰） |

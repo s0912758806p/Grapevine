@@ -102,7 +102,7 @@ which is in Chinese.
 |---|---|
 | `npm run dev` | Development server |
 | `npm run build` | Production build |
-| `npm run lint` / `npm run typecheck` | ESLint / TypeScript |
+| `npm run lint` / `npm run typecheck` | ESLint / TypeScript (generates route types with `next typegen` first) |
 | `npm test` | Vitest unit tests |
 | `npm run test:e2e` | Playwright smoke tests against a production build with sample data |
 | `npm run check:setup` | Checks env vars, the GitHub connection and Discussions categories without printing secrets |
