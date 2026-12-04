@@ -114,7 +114,29 @@ which is in Chinese.
 | `npm run test:e2e` | Playwright smoke tests against a production build with sample data |
 | `npm run check:setup` | Checks env vars, the GitHub connection and Discussions categories without printing secrets |
 
-## Lighthouse (snapshot, 2026-12-03)
+## Lighthouse
+
+Snapshot from 2026-12-04, measured on the live site with Lighthouse 13.6.0, signed out; mobile uses Lighthouse's simulated
+mid-range phone and network. Each mobile page was measured twice and the range is shown.
+
+| Page | Performance | Accessibility | Best practices | SEO |
+|---|---|---|---|---|
+| `/` mobile | 95–97 | 100 | 100 | 100 |
+| `/` desktop | 100 | 100 | 100 | 100 |
+| `/c/weekly` mobile | 91–93 | 100 | 100 | 100 |
+| `/c/weekly` desktop | 100 | 100 | 100 | 100 |
+| `/c/jobs` mobile | 96–97 | 100 | 100 | 100 |
+| `/c/jobs` desktop | 100 | 100 | 100 | 100 |
+| `/en` mobile | 96–97 | 100 | 100 | 100 |
+| `/en` desktop | 100 | 100 | 100 | 100 |
+
+Layout shift (CLS) is 0 on every page. The slowest mobile page is `/c/weekly`, with Largest Contentful Paint around
+3.0–3.3 s; the others are around 2.3–2.7 s. The live forum has no threads yet, so no thread page was measured.
+
+### Snapshot, 2026-12-03
+
+> ⚠ Superseded by [#26](https://github.com/s0912758806p/Grapevine/pull/26) and [#27](https://github.com/s0912758806p/Grapevine/pull/27): mobile performance no longer loses its points to layout shift. Since the loading
+> skeletons reserve a screen's height, CLS is 0 (2026-12-04).
 
 Measured on the live site with Lighthouse 13.6.0, signed out; mobile uses Lighthouse's simulated mid-range phone and network.
 
